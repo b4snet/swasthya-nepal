@@ -2,7 +2,6 @@
 
 use App\Models\AuditEvent;
 use App\Models\RefreshToken;
-use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Tests\Support\Identity;
 

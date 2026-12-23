@@ -1,54 +1,33 @@
-# Swasthya Nepal (HMS)
+# Swasthya Nepal
 
-Multi-tenant Hospital Management System for Nepal — built with a **React 18 + TypeScript + Vite** frontend and a **Laravel** backend API.
+Swasthya is a multi-tenant hospital management application built with React, TypeScript, Laravel and PostgreSQL.
 
-## Repository Structure
+## Repository
 
-```text
-├── frontend/     # React + TypeScript + Vite SPA (Vercel deployable)
-├── backend/      # Laravel PHP API (Docker / Railway / Render)
-├── supabase/     # Supabase configuration and helpers
-├── docs/         # Technical logs & reference assets
-└── tests/        # Cross-service tests
-```
+| Directory | Purpose |
+| --- | --- |
+| `frontend/` | React and Vite application, including the Vercel API proxy |
+| `backend/` | Laravel API, database migrations and tests |
+| `supabase/` | Supabase-related configuration and functions |
+| `docs/` | Supporting project documentation |
 
-## Deploy Frontend to Vercel
+## Local development
 
-1. Import this repository in [Vercel](https://vercel.com/new).
-2. Set **Root Directory** to `frontend`.
-3. Vercel will auto-detect `frontend/vercel.json`:
-   - **Framework**: Vite
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-4. Add server-side environment variable:
-   - `SWASTHYA_API_ORIGIN` = HTTPS origin of your deployed Laravel API (e.g. `https://your-api.up.railway.app`). Leave `VITE_API_BASE_URL` unset so browser requests use the same-origin `/api/*` proxy in `frontend/api/[...path].js`.
-5. Click **Deploy**.
+Install Node.js 20.19+ or 22.12+, PHP 8.2+, Composer and PostgreSQL 16 with the PHP PostgreSQL extension.
 
-See [docs/vercel-deployment.md](docs/vercel-deployment.md) for backend, PostgreSQL RLS, and verification details.
+1. In `backend/`, run `composer install`, copy `.env.example` to `.env`, and configure the database and application URL.
+2. Run `php artisan key:generate`. Provision the PostgreSQL roles and apply migrations using the instructions in [deployment](docs/vercel-deployment.md).
+3. Start the API with `php artisan serve`.
+4. In `frontend/`, run `npm ci` and `npm run dev`. Open the URL printed by Vite.
 
-## Local Development
+## Vercel deployment
 
-### Frontend
+Deploy `frontend/` as the Vercel project root. Set `SWASTHYA_API_ORIGIN` to the HTTPS origin of your separately hosted Laravel API. See the [deployment guide](docs/vercel-deployment.md) for database setup, security and verification.
 
-```bash
-cd frontend
-npm ci
-cp .env.example .env
-npm run dev
-```
+## Verification
 
-Available scripts:
+Run `npm test` and `npm run build` in `frontend/`. Copy `backend/.env.testing.example` to `backend/.env.testing`, then run `php artisan test` against a disposable PostgreSQL test database configured with the application role. Supply database credentials through environment variables. GitHub Actions also runs the project checks.
 
-- `npm run dev` — start Vite dev server
-- `npm run typecheck` — run TypeScript checks (`tsc -b --noEmit`)
-- `npm run build` — typecheck and build for production
-- `npm run test` — run unit tests with Vitest
-- `npm run e2e` — run Playwright end-to-end tests
+## Documentation
 
-### Backend
-
-See [backend/README.md](backend/README.md) for Laravel setup and Docker deployment details.
-
-## Database / Supabase
-
-See [supabase/README.md](supabase/README.md) for database configuration notes.
+See the [deployment guide](docs/vercel-deployment.md) for database roles, API configuration and verification. Additional project materials are in [docs](docs/).

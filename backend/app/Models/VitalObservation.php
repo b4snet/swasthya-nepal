@@ -17,10 +17,15 @@ class VitalObservation extends Model
     use HasUuids;
 
     public const TYPE_BP = 'bp';
+
     public const TYPE_PULSE = 'pulse';
+
     public const TYPE_TEMP = 'temp';
+
     public const TYPE_SPO2 = 'spo2';
+
     public const TYPE_WEIGHT = 'weight';
+
     public const TYPE_SCORE = 'score';
 
     protected $table = 'nursing_vitals';

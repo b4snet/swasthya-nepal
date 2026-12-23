@@ -309,14 +309,14 @@ it('separates platform and tenant rows in role_assignments', function () {
             'insert into users (id, email, password_hash, status) values (?, ?, ?, ?)',
             [$user, 'rls@two.test', 'hash', 'active']
         );
-        $c->insert(
+        withRlsPlatform($c, fn () => $c->insert(
             'insert into roles (id, code, name, scope_type, is_system) values (?, ?, ?, ?, ?)',
             [$platformRole, 'superadmin', 'Superadmin', 'platform', true]
-        );
-        $c->insert(
+        ));
+        withRlsPlatform($c, fn () => $c->insert(
             'insert into roles (id, code, name, scope_type, is_system) values (?, ?, ?, ?, ?)',
             [$tenantRole, 'org_admin', 'Org Admin', 'organization', true]
-        );
+        ));
 
         // Platform assignment (tenant NULL), inserted from platform context.
         rlsSet($c, 'tenant_id', '');
@@ -446,10 +446,10 @@ it('lets a principal resolve its own role assignments with only app.user_id set 
             'insert into users (id, email, password_hash, status) values (?, ?, ?, ?)',
             [$userB, 'login-b@two.test', 'hash', 'active']
         );
-        $c->insert(
+        withRlsPlatform($c, fn () => $c->insert(
             'insert into roles (id, code, name, scope_type, is_system) values (?, ?, ?, ?, ?)',
             [$role, 'hospital_admin', 'Hospital Admin', 'facility', true]
-        );
+        ));
 
         $c->insert(
             'insert into role_assignments (id, user_id, role_id, tenant_id, facility_id, branch_id, scope_type, status, granted_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -497,10 +497,10 @@ it('lets a principal resolve facilities it is assigned to with only app.user_id 
             'insert into users (id, email, password_hash, status) values (?, ?, ?, ?)',
             [$userA, 'picker@two.test', 'hash', 'active']
         );
-        $c->insert(
+        withRlsPlatform($c, fn () => $c->insert(
             'insert into roles (id, code, name, scope_type, is_system) values (?, ?, ?, ?, ?)',
             [$role, 'hospital_admin', 'Hospital Admin', 'facility', true]
-        );
+        ));
         $c->insert(
             'insert into role_assignments (id, user_id, role_id, tenant_id, facility_id, branch_id, scope_type, status, granted_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [(string) Str::uuid(), $userA, $role, $t['tenantA'], $t['facilityA'], null, 'facility', 'active', '2026-08-11 00:00:00+00']

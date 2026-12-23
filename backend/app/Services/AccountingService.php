@@ -1,6 +1,12 @@
 <?php
 
-namespace AppServices;
+namespace App\Services;
+
+use App\Exceptions\ApiException;
+use App\Models\JournalEntry;
+use App\Models\JournalLine;
+use App\Support\ErrorCodes;
+use Illuminate\Support\Facades\DB;
 
 final class AccountingService
 {
@@ -17,12 +23,12 @@ final class AccountingService
         ?string $createdBy = null,
     ): JournalEntry {
         if (empty($lines)) {
-            throw new ApiException(ErrorCodes::VALIDATION_ERROR, 422);
+            throw new ApiException(ErrorCodes::VALIDATION_ERROR, 'Journal lines must be nonempty and balanced.', 422);
         }
         $totalDebit = array_sum(array_column($lines, 'debit_minor'));
         $totalCredit = array_sum(array_column($lines, 'credit_minor'));
         if ($totalDebit !== $totalCredit) {
-            throw new ApiException(ErrorCodes::VALIDATION_ERROR, 422);
+            throw new ApiException(ErrorCodes::VALIDATION_ERROR, 'Journal lines must be nonempty and balanced.', 422);
         }
 
         return DB::transaction(function () use ($tenantId, $facilityId, $entryDate, $periodId, $description, $lines, $sourceType, $sourceId, $reference, $createdBy): JournalEntry {
@@ -55,7 +61,7 @@ final class AccountingService
     {
         $affected = DB::transaction(fn () => JournalEntry::query()->whereKey($entry->getKey())->where('status', JournalEntry::STATUS_DRAFT)->where('lock_version', $entry->lock_version)->update(['status' => JournalEntry::STATUS_REVIEWED, 'lock_version' => $entry->lock_version + 1, 'updated_by' => $actorId]));
         if ($affected !== 1) {
-            throw new ApiException(ErrorCodes::LOCK_CONFLICT, 409);
+            throw new ApiException(ErrorCodes::LOCK_CONFLICT, 'The journal entry has changed.', 409);
         }
 
         return $entry->refresh();
@@ -65,7 +71,7 @@ final class AccountingService
     {
         $affected = DB::transaction(fn () => JournalEntry::query()->whereKey($entry->getKey())->where('status', JournalEntry::STATUS_REVIEWED)->where('lock_version', $entry->lock_version)->update(['status' => JournalEntry::STATUS_POSTED, 'posted_at' => now(), 'posted_by' => $actorId, 'lock_version' => $entry->lock_version + 1, 'updated_by' => $actorId]));
         if ($affected !== 1) {
-            throw new ApiException(ErrorCodes::LOCK_CONFLICT, 409);
+            throw new ApiException(ErrorCodes::LOCK_CONFLICT, 'The journal entry has changed.', 409);
         }
 
         return $entry->refresh();

@@ -412,7 +412,8 @@ export function filterModulesByRole(
         (c) => c.roles.length === 0 || c.roles.some((r) => hasRole(r)),
       ),
     }))
-    .filter((m) => m.persistent || m.children.length > 0);
+    .filter((m) => m.persistent || m.children.length > 0 ||
+      modules.find((original) => original.key === m.key)?.children.length === 0);
 }
 
 /**

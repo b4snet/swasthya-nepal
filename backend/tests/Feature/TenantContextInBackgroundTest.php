@@ -17,11 +17,11 @@ use Illuminate\Support\Str;
  * remain reachable from worker code, and that context is torn down after
  * every job so nothing leaks onto a reused connection.
  */
-
 it('runs a callback inside an active transaction with tenant GUCs set', function (): void {
     $tenantId = (string) Str::uuid();
 
-    $anonymous = new class {
+    $anonymous = new class
+    {
         use RunsInTenantContext;
 
         public function run(array $context, callable $cb): mixed
@@ -55,7 +55,8 @@ it('commits changes made inside the tenant-context transaction', function (): vo
 
     $callbackRan = false;
 
-    $anonymous = new class {
+    $anonymous = new class
+    {
         use RunsInTenantContext;
 
         public function run(array $context, callable $cb): mixed
@@ -79,7 +80,8 @@ it('commits changes made inside the tenant-context transaction', function (): vo
 it('rolls back changes when the callback throws', function (): void {
     $id = (string) Str::uuid();
 
-    $anonymous = new class {
+    $anonymous = new class
+    {
         use RunsInTenantContext;
 
         public function run(array $context, callable $cb): mixed
@@ -105,7 +107,8 @@ it('rolls back changes when the callback throws', function (): void {
 });
 
 it('clears DB and in-memory tenant context after run', function (): void {
-    $anonymous = new class {
+    $anonymous = new class
+    {
         use RunsInTenantContext;
 
         public function run(): mixed
@@ -126,7 +129,8 @@ it('clears DB and in-memory tenant context after run', function (): void {
 });
 
 it('builds a context array from an event row', function (): void {
-    $anonymous = new class {
+    $anonymous = new class
+    {
         use RunsInTenantContext;
 
         public function build(array $event): array

@@ -20,17 +20,29 @@ class StudyEvent extends Model
     use HasFactory, HasUuid;
 
     public const EVENT_ORDERED = 'ordered';
+
     public const EVENT_SCHEDULED = 'scheduled';
+
     public const EVENT_RESCHEDULED = 'rescheduled';
+
     public const EVENT_ARRIVED = 'arrived';
+
     public const EVENT_IN_PROGRESS = 'in_progress';
+
     public const EVENT_ACQUIRED = 'acquired';
+
     public const EVENT_PERFORMED = 'performed';
+
     public const EVENT_REPORT_DRAFTED = 'report_drafted';
+
     public const EVENT_REPORT_VERIFIED = 'report_verified';
+
     public const EVENT_REPORT_AMENDED = 'report_amended';
+
     public const EVENT_CANCELLED = 'cancelled';
+
     public const EVENT_REJECTED = 'rejected';
+
     public const EVENT_RELEASED_TO_CLINICIAN = 'released_to_clinician';
 
     /**

@@ -1,10 +1,9 @@
 <?php
 
-use App\Models\AuditEvent;
+use App\Exceptions\ApiException;
 use App\Models\BloodReservation;
 use App\Models\BloodUnit;
 use App\Models\ChecklistTemplate;
-use App\Models\Crossmatch;
 use App\Models\Department;
 use App\Models\Donor;
 use App\Models\Encounter;
@@ -21,8 +20,6 @@ use App\Models\ProcedureRequest;
 use App\Models\ProcedureSpecimen;
 use App\Models\Staff;
 use App\Models\Theatre;
-use App\Models\Transfusion;
-use App\Models\User;
 use App\Services\OtIcuBloodBankService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -373,7 +370,7 @@ it('concurrent scheduling requests for the same theatre resolve to exactly one w
     $caught = false;
     try {
         $service->scheduleProcedureRequest($requestB, $theatre->getKey(), $scheduledAt->copy()->addMinutes(30), 90, $admin->getKey());
-    } catch (\App\Exceptions\ApiException $e) {
+    } catch (ApiException $e) {
         $caught = true;
         expect($e->statusCode)->toBe(409);
     }
@@ -414,7 +411,7 @@ it('concurrent ICU bed assignment resolves to exactly one occupant — no double
             $org->getKey(), $facility->getKey(), $patientB->getKey(), $icuBed->getKey(),
             'ipd', 'level_2', 30, $staff->getKey(),
         );
-    } catch (\App\Exceptions\ApiException $e) {
+    } catch (ApiException $e) {
         $caught = true;
         expect($e->statusCode)->toBe(409);
     }
@@ -442,7 +439,7 @@ it('concurrent blood issue requests resolve to exactly one winner — unit issue
     $caught = false;
     try {
         $service->issueBloodUnit(BloodUnit::query()->find($unit->getKey()), $patient->getKey(), $staff->getKey());
-    } catch (\App\Exceptions\ApiException $e) {
+    } catch (ApiException $e) {
         $caught = true;
         expect($e->statusCode)->toBe(409);
     }

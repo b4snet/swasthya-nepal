@@ -170,17 +170,17 @@ class Study extends Model
         $latest = self::query()
             ->where('tenant_id', $tenantId)
             ->where('facility_id', $facilityId)
-            ->where('accession_number', 'like', $date . '-%')
+            ->where('accession_number', 'like', $date.'-%')
             ->orderByDesc('accession_number')
             ->first();
 
         if ($latest && $latest->accession_number) {
             $parts = explode('-', $latest->accession_number);
             if (count($parts) === 2 && is_numeric($parts[1])) {
-                $sequence = (int)$parts[1] + 1;
+                $sequence = (int) $parts[1] + 1;
             }
         }
 
-        return $date . '-' . str_pad((string)$sequence, 4, '0', STR_PAD_LEFT);
+        return $date.'-'.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
     }
 }

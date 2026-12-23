@@ -21,12 +21,14 @@ use App\Models\Position;
 use App\Models\Roster;
 use App\Models\ShiftTemplate;
 use App\Models\Staff;
+use App\Models\StaffTransfer;
 use App\Services\HrAssetsService;
 use App\Support\AccessCheck;
 use App\Support\AuditLogger;
 use App\Support\Envelope;
 use App\Support\ErrorCodes;
 use App\Support\TenantContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -718,7 +720,7 @@ final class HrController extends Controller
 
     // ── Staff Transfers (§58-59) ───────────────────────────────────
 
-    public function transferStaff(Request $request, \App\Models\Staff $staff): JsonResponse
+    public function transferStaff(Request $request, Staff $staff): JsonResponse
     {
         AccessCheck::scoped($staff, write: true);
 
@@ -739,7 +741,7 @@ final class HrController extends Controller
             $validated['to_department_id'] ?? null,
             $validated['to_facility_id'] ?? null,
             $validated['authorized_by_staff_id'],
-            \Carbon\CarbonImmutable::parse($validated['effective_at']),
+            CarbonImmutable::parse($validated['effective_at']),
             $validated['reason'] ?? null,
             $validated['notes'] ?? null,
             $this->currentStaffId(TenantContext::current(), $staff->facility_id),
@@ -752,11 +754,11 @@ final class HrController extends Controller
         return Envelope::success(data: $transfer->toArray(), request: $request);
     }
 
-    public function staffTransfers(Request $request, \App\Models\Staff $staff): JsonResponse
+    public function staffTransfers(Request $request, Staff $staff): JsonResponse
     {
         AccessCheck::scoped($staff, write: false);
 
-        $transfers = \App\Models\StaffTransfer::query()
+        $transfers = StaffTransfer::query()
             ->where('tenant_id', $staff->tenant_id)
             ->where('facility_id', $staff->facility_id)
             ->where('staff_id', $staff->getKey())

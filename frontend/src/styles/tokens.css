@@ -124,6 +124,7 @@
      Tabular numerals are mandatory for vitals/labs/billing (Section 8)
      ══════════════════════════════════════════════════════════════════════════ */
   --font-body: 'Public Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  --font-sans: var(--font-body);
   --font-display: 'Manrope', 'Public Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', 'SF Mono', 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
   /* Devanagari fallback — mandatory for Nepali rendering */

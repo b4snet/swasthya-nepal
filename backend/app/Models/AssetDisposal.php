@@ -18,9 +18,13 @@ class AssetDisposal extends Model
     use HasFactory, HasUuid;
 
     public const TYPE_DONATED = 'donated';
+
     public const TYPE_RECYCLED = 'recycled';
+
     public const TYPE_DESTROYED = 'destroyed';
+
     public const TYPE_SOLD = 'sold';
+
     public const TYPE_OTHER = 'other';
 
     /**

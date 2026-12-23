@@ -57,6 +57,7 @@ self.addEventListener('fetch', (event) => {
   })());
 });
 
+
 /* ── Background Sync: replay offline actions when connectivity returns ── */
 self.addEventListener('sync', (event) => {
   if (event.tag === 'swasthya-offline-sync') {

@@ -9,16 +9,16 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('notifications', function (Blueprint $table) {
-            if (!Schema::hasColumn('notifications', 'title')) {
+            if (! Schema::hasColumn('notifications', 'title')) {
                 $table->text('title')->nullable()->after('channel');
             }
-            if (!Schema::hasColumn('notifications', 'body')) {
+            if (! Schema::hasColumn('notifications', 'body')) {
                 $table->text('body')->nullable()->after('title');
             }
-            if (!Schema::hasColumn('notifications', 'link')) {
+            if (! Schema::hasColumn('notifications', 'link')) {
                 $table->text('link')->nullable()->after('body');
             }
-            if (!Schema::hasColumn('notifications', 'read')) {
+            if (! Schema::hasColumn('notifications', 'read')) {
                 $table->boolean('read')->default(false)->after('link');
             }
         });

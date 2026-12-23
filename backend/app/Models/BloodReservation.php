@@ -20,7 +20,9 @@ class BloodReservation extends Model
     use HasFactory, HasUuid;
 
     public const STATUS_ACTIVE = 'active';
+
     public const STATUS_RELEASED = 'released';
+
     public const STATUS_CONVERTED = 'converted';
 
     /**

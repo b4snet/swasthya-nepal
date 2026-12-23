@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
-import handler from '../api/[...path].js';
+import handler from '../api/proxy.js';
 
 function response() {
   const stream = new PassThrough();
@@ -17,6 +17,22 @@ test('rejects an unconfigured upstream', async () => {
   const res = response();
   await handler({ url: '/api/v1/health/ready', method: 'GET', headers: {} }, res);
   assert.equal(res.statusCode, 503);
+});
+
+test('preserves query parameters after a Vercel rewrite', async () => {
+  process.env.SWASTHYA_API_ORIGIN = 'https://api.example.com';
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    assert.equal(url.href, 'https://api.example.com/api/v1/patients?page=2');
+    return new Response(null, { status: 204 });
+  };
+  try {
+    const res = response();
+    await handler({ url: '/api/proxy?__swasthya_path=v1%2Fpatients&page=2', method: 'GET', headers: {} }, res);
+    assert.equal(res.statusCode, 204);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test('forwards scoped headers and refresh cookies without caching', async () => {

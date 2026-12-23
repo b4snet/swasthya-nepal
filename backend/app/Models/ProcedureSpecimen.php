@@ -23,8 +23,11 @@ class ProcedureSpecimen extends Model
     use HasFactory, HasUuid;
 
     public const STATUS_COLLECTED = 'collected';
+
     public const STATUS_SENT = 'sent';
+
     public const STATUS_RECEIVED = 'received';
+
     public const STATUS_REJECTED = 'rejected';
 
     /**

@@ -20,7 +20,9 @@ class OperativeNote extends Model
     use HasFactory, HasUuid;
 
     public const STATUS_DRAFT = 'draft';
+
     public const STATUS_SIGNED = 'signed';
+
     public const STATUS_CORRECTED = 'corrected';
 
     /**

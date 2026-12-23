@@ -2,17 +2,16 @@
 
 use App\Models\Asset;
 use App\Models\AssetCategory;
-use App\Models\AssetDisposal;
 use App\Models\CalibrationRecord;
 use App\Models\Department;
 use App\Models\EquipmentIncident;
-use App\Models\Facility;
+use App\Models\LeaveRequest;
+use App\Models\LeaveType;
 use App\Models\Location;
-use App\Models\Organization;
+use App\Models\ShiftTemplate;
 use App\Models\Staff;
 use App\Models\StaffCredential;
 use App\Models\StaffTransfer;
-use App\Models\User;
 use Tests\Support\Identity;
 
 /**
@@ -267,7 +266,7 @@ it('transfers staff between departments and records history', function () {
 it('detects concurrent roster overlap via CAS', function () {
     ['org' => $org, 'facility' => $facility, 'admin' => $admin, 'staff' => $staff] = hrGapAdmin();
 
-    $shift = \App\Models\ShiftTemplate::factory()->create([
+    $shift = ShiftTemplate::factory()->create([
         'tenant_id' => $org->getKey(),
         'facility_id' => $facility->getKey(),
         'starts_at' => '08:00',
@@ -298,12 +297,12 @@ it('detects concurrent roster overlap via CAS', function () {
 it('detects concurrent leave approval via CAS', function () {
     ['org' => $org, 'facility' => $facility, 'admin' => $admin, 'staff' => $staff] = hrGapAdmin();
 
-    $type = \App\Models\LeaveType::factory()->create([
+    $type = LeaveType::factory()->create([
         'tenant_id' => $org->getKey(),
         'facility_id' => $facility->getKey(),
     ]);
 
-    $leave = \App\Models\LeaveRequest::factory()->create([
+    $leave = LeaveRequest::factory()->create([
         'tenant_id' => $org->getKey(),
         'facility_id' => $facility->getKey(),
         'staff_id' => $staff->getKey(),
@@ -311,7 +310,7 @@ it('detects concurrent leave approval via CAS', function () {
         'starts_on' => now()->addDays(10),
         'ends_on' => now()->addDays(12),
         'days_requested' => 3,
-        'status' => \App\Models\LeaveRequest::STATUS_PENDING,
+        'status' => LeaveRequest::STATUS_PENDING,
     ]);
 
     $this->withToken(Identity::tokenFor($admin))

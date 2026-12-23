@@ -13,6 +13,7 @@ import './pages/clinical-workspace.css';
 import './pages/ai-assist.css';
 import './components/needs-attention.css';
 import './pages/onboarding.css';
+import './styles/workspace-theme.css';
 
 // PWA service worker — register in production only
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

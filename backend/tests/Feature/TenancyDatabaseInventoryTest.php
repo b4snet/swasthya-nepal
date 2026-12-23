@@ -183,7 +183,7 @@ function seedTenantChain(ConnectionInterface $c, string $tenantId, string $facil
     $user = (string) Str::uuid();
     $role = (string) Str::uuid();
     $c->insert('insert into users (id, email, password_hash, status) values (?, ?, ?, ?)', [$user, $u('user').'@chain.test', 'hash', 'active']);
-    $c->insert('insert into roles (id, code, name, scope_type, is_system) values (?, ?, ?, ?, ?)', [$role, 'hospital_admin_'.substr((string) Str::uuid(), 0, 8), 'Hospital Admin', 'facility', true]);
+    withRlsPlatform($c, fn () => $c->insert('insert into roles (id, code, name, scope_type, is_system) values (?, ?, ?, ?, ?)', [$role, 'hospital_admin_'.substr((string) Str::uuid(), 0, 8), 'Hospital Admin', 'facility', true]));
     $ids['users'] = $user;
 
     $branch = (string) Str::uuid();

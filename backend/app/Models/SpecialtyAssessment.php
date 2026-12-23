@@ -1,6 +1,10 @@
 <?php
 
-namespace AppModels;
+namespace App\Models;
+
+use App\Models\Concerns\HasUuid;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Specialty-specific assessment linked to a SpecialtyProfile. Uses the
@@ -9,7 +13,7 @@ namespace AppModels;
  */
 class SpecialtyAssessment extends Model
 {
-    use HasUuids;
+    use HasUuid;
 
     protected $guarded = ['id'];
 

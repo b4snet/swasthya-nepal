@@ -64,7 +64,9 @@ describe('localized app shell (Phase 22)', () => {
     // Module labels are now in Nepali
     expect(screen.getByTestId('sidebar-admin')).toHaveAttribute('aria-label', 'प्रशासन');
     expect(screen.getByTestId('sidebar-clinical')).toHaveAttribute('aria-label', 'क्लिनिकल');
-    expect(screen.getByRole('button', { name: 'साइन आउट' })).toBeTruthy();
+    await user.click(screen.getByTestId('user-menu-trigger'));
+    expect(screen.getByRole('menuitem', { name: 'साइन आउट' })).toBeTruthy();
+    await user.click(screen.getByTestId('user-menu-trigger'));
     await user.click(screen.getByTestId('lang-toggle'));
     expect(document.documentElement.lang).toBe('en');
     expect(screen.getByTestId('sidebar-admin')).toHaveAttribute('aria-label', 'Administration');

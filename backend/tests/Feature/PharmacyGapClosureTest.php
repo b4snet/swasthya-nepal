@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Department;
-use App\Models\Encounter;
 use App\Models\Facility;
 use App\Models\InventoryItem;
 use App\Models\InventoryMovement;
@@ -10,13 +9,12 @@ use App\Models\Organization;
 use App\Models\Patient;
 use App\Models\Staff;
 use App\Models\StockBatch;
+use App\Models\StockCount;
 use App\Models\User;
 use App\Models\Wastage;
-use App\Models\StockCount;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\Identity;
-use Tests\TestCase;
 
 /**
  * Pharmacy gap-closure tests — wastage recording, stock count / cycle

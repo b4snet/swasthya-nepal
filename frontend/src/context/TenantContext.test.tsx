@@ -194,7 +194,7 @@ describe('TenantContext', () => {
         </TenantProvider>
       </AuthProvider>,
     );
-    expect(await screen.findByTestId('fac')).toHaveTextContent('fac-1');
+    await waitFor(() => expect(screen.getByTestId('fac')).toHaveTextContent('fac-1'));
     expect(sessionStorage.getItem('swasthya.selectedFacilityId')).toBe('fac-1');
 
     // Logout via child component (hooks must be called inside component tree).

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Lab\StoreLabTestRequest;
 use App\Models\LabTest;
@@ -9,6 +10,7 @@ use App\Models\Organization;
 use App\Support\AccessCheck;
 use App\Support\AuditLogger;
 use App\Support\Envelope;
+use App\Support\ErrorCodes;
 use App\Support\FacilityScope;
 use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
@@ -90,8 +92,8 @@ final class LabTestController extends Controller
         $context = TenantContext::current();
 
         if ($labTest->tenant_id !== $organization->getKey()) {
-            throw new \App\Exceptions\ApiException(
-                \App\Support\ErrorCodes::SCOPE_DENIED,
+            throw new ApiException(
+                ErrorCodes::SCOPE_DENIED,
                 'This test does not belong to this organization.',
                 403,
             );

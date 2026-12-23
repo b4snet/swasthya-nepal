@@ -25,7 +25,6 @@ use App\Http\Requests\Radiology\UpdateModalityRequest;
 use App\Http\Requests\Radiology\UpdateModalityScheduleExceptionRequest;
 use App\Http\Requests\Radiology\VerifyRadiologyReportRequest;
 use App\Models\Encounter;
-use App\Models\ImageReference;
 use App\Models\LabOrder;
 use App\Models\Modality;
 use App\Models\ModalityScheduleException;

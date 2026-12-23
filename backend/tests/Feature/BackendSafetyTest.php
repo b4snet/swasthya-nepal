@@ -1,7 +1,9 @@
 <?php
 
+use App\Models\AuditEvent;
 use App\Models\Organization;
 use App\Models\Patient;
+use Illuminate\Support\Str;
 use Tests\Support\Identity;
 
 /**
@@ -36,7 +38,8 @@ beforeEach(function (): void {
 |--------------------------------------------------------------------------
 */
 
-function safetyFixture(): array {
+function safetyFixture(): array
+{
     $org = Identity::organization(['code' => 'safety-org']);
     $facility = Identity::facility($org);
     $patient = Patient::factory()->create([
@@ -47,9 +50,11 @@ function safetyFixture(): array {
     return compact('org', 'facility', 'patient');
 }
 
-function adminToken(Organization $org): string {
+function adminToken(Organization $org): string
+{
     $admin = Identity::user();
     Identity::assign($admin, 'org_admin', $org);
+
     return Identity::tokenFor($admin);
 }
 
@@ -91,7 +96,7 @@ it('wraps error responses in the standard error envelope', function () {
     $fixture = safetyFixture();
     $token = adminToken($fixture['org']);
 
-    $nonexistentId = (string) \Illuminate\Support\Str::uuid();
+    $nonexistentId = (string) Str::uuid();
     $response = $this->withToken($token)
         ->getJson('/api/v1/patients/'.$nonexistentId);
 
@@ -105,7 +110,7 @@ it('never returns raw PHP/framework error output', function () {
     $fixture = safetyFixture();
     $token = adminToken($fixture['org']);
 
-    $nonexistentId = (string) \Illuminate\Support\Str::uuid();
+    $nonexistentId = (string) Str::uuid();
     $response = $this->withToken($token)
         ->getJson('/api/v1/patients/'.$nonexistentId);
 
@@ -197,7 +202,7 @@ it('returns structured error for 404 with code and message', function () {
     $fixture = safetyFixture();
     $token = adminToken($fixture['org']);
 
-    $nonexistentId = (string) \Illuminate\Support\Str::uuid();
+    $nonexistentId = (string) Str::uuid();
     $response = $this->withToken($token)
         ->getJson('/api/v1/patients/'.$nonexistentId);
 
@@ -231,7 +236,7 @@ it('never leaks database query errors in error responses', function () {
     $fixture = safetyFixture();
     $token = adminToken($fixture['org']);
 
-    $nonexistentId = (string) \Illuminate\Support\Str::uuid();
+    $nonexistentId = (string) Str::uuid();
     $response = $this->withToken($token)
         ->getJson('/api/v1/patients/'.$nonexistentId);
 
@@ -280,7 +285,7 @@ it('audit events record the correct actor and action on creation', function () {
     $auditId = $response->headers->get('X-Audit-Event-Id');
     expect($auditId)->not->toBeNull();
 
-    $event = \App\Models\AuditEvent::query()->findOrFail($auditId);
+    $event = AuditEvent::query()->findOrFail($auditId);
     expect($event->action)->toBe('facility.created')
         ->and($event->tenant_id)->toBe($fixture['org']->getKey());
 });

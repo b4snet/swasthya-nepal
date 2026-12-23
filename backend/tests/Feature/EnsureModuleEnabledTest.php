@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Exceptions\ApiException;
 use App\Http\Middleware\EnsureModuleEnabled;
 use App\Http\Middleware\ResolveTenantContext;
 use App\Models\Facility;
@@ -15,6 +16,7 @@ use App\Support\TenantContext;
 use Database\Seeders\ModuleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
 use Tests\Support\Identity;
 use Tests\TestCase;
@@ -40,7 +42,7 @@ class EnsureModuleEnabledTest extends TestCase
         $this->seed([ModuleSeeder::class]);
     }
 
-    private function handle(TenantContext $context, string $code): \Illuminate\Http\Response
+    private function handle(TenantContext $context, string $code): Response
     {
         TenantContext::setCurrent($context);
 
@@ -75,7 +77,7 @@ class EnsureModuleEnabledTest extends TestCase
         try {
             $this->handle($this->tenantContext(false), 'pharmacy');
             $this->fail('Expected ApiException was not thrown.');
-        } catch (\App\Exceptions\ApiException $e) {
+        } catch (ApiException $e) {
             $this->assertSame(ErrorCodes::TENANT_REQUIRED, $e->errorCode);
             $this->assertSame(403, $e->statusCode);
         }
@@ -89,7 +91,7 @@ class EnsureModuleEnabledTest extends TestCase
         try {
             $this->handle($context, 'pharmacy');
             $this->fail('Expected ApiException was not thrown.');
-        } catch (\App\Exceptions\ApiException $e) {
+        } catch (ApiException $e) {
             $this->assertSame(ErrorCodes::MODULE_DISABLED, $e->errorCode);
             $this->assertSame(403, $e->statusCode);
         }
@@ -130,7 +132,7 @@ class EnsureModuleEnabledTest extends TestCase
         try {
             $this->handle($this->tenantContext(false, $org, $facB), 'pharmacy');
             $this->fail('Expected ApiException was not thrown.');
-        } catch (\App\Exceptions\ApiException $e) {
+        } catch (ApiException $e) {
             $this->assertSame(ErrorCodes::MODULE_DISABLED, $e->errorCode);
         }
     }
@@ -142,7 +144,7 @@ class EnsureModuleEnabledTest extends TestCase
         try {
             $this->handle($this->tenantContext(false, $org), 'does-not-exist');
             $this->fail('Expected ApiException was not thrown.');
-        } catch (\App\Exceptions\ApiException $e) {
+        } catch (ApiException $e) {
             $this->assertSame(ErrorCodes::MODULE_DISABLED, $e->errorCode);
             $this->assertSame(403, $e->statusCode);
         }

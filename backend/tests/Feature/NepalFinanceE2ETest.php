@@ -249,12 +249,18 @@ it('completes an SSF flow: eligibility → benefit check → charge → claim �
     // Verify within annual limit
     expect($coverage)->toBeLessThanOrEqual($ssfBenefit->limit_minor);
 
+    $invoice = Invoice::factory()->create([
+        'tenant_id' => $ctx['org']->getKey(),
+        'facility_id' => $ctx['facility']->getKey(),
+        'patient_id' => $patient->getKey(),
+    ]);
+
     // Create claim (hospital prepares claim for SSF submission)
     $claim = InsuranceClaim::create([
         'tenant_id' => $ctx['org']->getKey(),
         'claim_number' => 'SSF-CLM-001',
         'policy_id' => InsurancePolicy::where('tenant_id', $ctx['org']->getKey())->where('patient_id', $patient->getKey())->first()->getKey(),
-        'invoice_id' => null, // will be set after invoice
+        'invoice_id' => $invoice->getKey(),
         'payer_id' => $ssfPayer->getKey(),
         'benefit_rule_id' => $ssfBenefit->getKey(),
         'claim_type' => 'ssf',

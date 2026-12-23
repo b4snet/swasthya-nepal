@@ -18,18 +18,27 @@ class EquipmentIncident extends Model
     use HasFactory, HasUuid;
 
     public const TYPE_MALFUNCTION = 'malfunction';
+
     public const TYPE_SAFETY = 'safety';
+
     public const TYPE_NEAR_MISS = 'near_miss';
+
     public const TYPE_OTHER = 'other';
 
     public const SEVERITY_LOW = 'low';
+
     public const SEVERITY_MEDIUM = 'medium';
+
     public const SEVERITY_HIGH = 'high';
+
     public const SEVERITY_CRITICAL = 'critical';
 
     public const STATUS_OPEN = 'open';
+
     public const STATUS_INVESTIGATING = 'investigating';
+
     public const STATUS_RESOLVED = 'resolved';
+
     public const STATUS_CLOSED = 'closed';
 
     /**

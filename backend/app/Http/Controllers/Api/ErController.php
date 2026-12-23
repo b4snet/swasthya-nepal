@@ -8,8 +8,8 @@ use App\Http\Requests\Er\AssignTriageRequest;
 use App\Http\Requests\Er\ErDispositionRequest;
 use App\Http\Requests\Er\ReconcileIdentityRequest;
 use App\Http\Requests\Er\StoreErEventRequest;
-use App\Http\Requests\Er\StoreImmediateTreatmentRequest;
 use App\Http\Requests\Er\StoreErRegistrationRequest;
+use App\Http\Requests\Er\StoreImmediateTreatmentRequest;
 use App\Http\Requests\Er\StoreTriageScaleRequest;
 use App\Http\Requests\Er\UpdateTriageScaleRequest;
 use App\Models\Encounter;
@@ -561,7 +561,7 @@ final class ErController extends Controller
                 'closed' => (int) ($statusCounts[Encounter::STATUS_CLOSED] ?? 0),
                 'total' => (int) $statusCounts->sum(),
             ],
-            'triageDistribution' => $triageDistribution->mapWithKeys(fn ($count, $level) => ['level_' . ($level ?? 'untriaged') => (int) $count])->all(),
+            'triageDistribution' => $triageDistribution->mapWithKeys(fn ($count, $level) => ['level_'.($level ?? 'untriaged') => (int) $count])->all(),
             'avgWaitingMinutes' => $avgWaitingMinutes !== null ? round((float) $avgWaitingMinutes, 1) : null,
         ], request: $request);
     }
