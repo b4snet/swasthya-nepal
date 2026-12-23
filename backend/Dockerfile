@@ -1,28 +1,25 @@
-# Railway-compatible Laravel backend
-# Uses PHP CLI + built-in server, no nginx
-FROM php:8.3-cli-alpine
+FROM composer:2 AS composer
 
-RUN apk add --no-cache \
-    postgresql-client \
-    icu-dev \
-    libpq-dev \
-    oniguruma-dev \
-    zlib-dev \
-    libzip-dev && \
-    docker-php-ext-install -j"$(nproc)" \
-    pdo_pgsql \
-    pgsql \
-    bcmath \
-    intl \
-    zip \
-    opcache
+FROM php:8.3-apache
 
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq-dev libicu-dev libzip-dev libonig-dev postgresql-client unzip \
+    && docker-php-ext-install -j"$(nproc)" pdo_pgsql pgsql bcmath intl zip mbstring opcache \
+    && a2enmod rewrite headers \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 WORKDIR /var/www/html
-COPY --chown=nobody:nobody . .
+COPY . ./
 
-RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer && \
-    composer install --no-dev --optimize-autoloader --no-interaction
+RUN sed -ri 's!DocumentRoot /var/www/html!DocumentRoot /var/www/html/public!g' /etc/apache2/sites-available/*.conf \
+    && printf '<Directory /var/www/html/public>\n AllowOverride All\n Require all granted\n</Directory>\n' > /etc/apache2/conf-available/swasthya.conf \
+    && a2enconf swasthya \
+    && composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist \
+    && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && install -m 755 docker/entrypoint.sh /usr/local/bin/docker-entrypoint
 
-USER nobody
+ENV PORT=8080
 EXPOSE 8080
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8080"]
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint"]

@@ -1,0 +1,32 @@
+name: Container build
+
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - backend/**
+      - .github/workflows/container.yml
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build -t swasthya-api .
+      - name: Check HTTP liveness
+        run: |
+          docker run -d --name swasthya-api -e APP_ENV=production -e APP_DEBUG=false -p 8080:8080 swasthya-api
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8080/api/v1/health/live; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs swasthya-api
+          exit 1
+      - name: Stop container
+        if: always()
+        run: docker rm -f swasthya-api || true

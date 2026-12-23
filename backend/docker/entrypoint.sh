@@ -33,5 +33,7 @@ if [ "${SWASTHYA_RUN_BOOTSTRAP:-0}" = "1" ]; then
   exit 0
 fi
 
-echo "[app] starting PHP built-in server on port ${PORT:-8080}"
-exec php artisan serve --host=0.0.0.0 --port="${PORT:-8080}"
+echo "[app] starting Apache on port ${PORT:-8080}"
+sed -i "s/Listen 80/Listen ${PORT:-8080}/" /etc/apache2/ports.conf
+sed -i "s/<VirtualHost \*:80>/<VirtualHost *:${PORT:-8080}>/" /etc/apache2/sites-available/000-default.conf
+exec apache2-foreground

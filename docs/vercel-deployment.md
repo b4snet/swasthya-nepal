@@ -14,7 +14,7 @@ Vercel hosts the React application and its same-origin API proxy. Laravel runs o
 
 ## Backend
 
-Use a PHP 8.3 host or the Dockerfile in `backend/`. Configure production environment variables in the host's secret store. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` to the API URL, a stable generated `APP_KEY`, and PostgreSQL TLS settings. Never commit credentials.
+Use a PHP 8.3 host or the root `Dockerfile` with the repository root as the build context. Configure production environment variables in the host's secret store. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` to the API URL, a stable generated `APP_KEY`, and PostgreSQL TLS settings. Never commit credentials.
 
 Provision PostgreSQL roles using `backend/database/security/roles.sql`. Apply migrations with the database owner, then apply `backend/database/security/grants.sql`. Review the scripts and supply the required role password before execution. Run the application as the restricted `swasthya_app` role without BYPASSRLS. Keep owner credentials out of the runtime environment. Back up and test restoration before production migrations.
 

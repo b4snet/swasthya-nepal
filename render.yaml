@@ -42,8 +42,8 @@ projects:
             plan: starter
             region: singapore
             branch: main
-            dockerfilePath: ./backend/Dockerfile
-            dockerContext: ./backend
+            dockerfilePath: ./Dockerfile
+            dockerContext: .
             autoDeployTrigger: commit
             healthCheckPath: /api/v1/health/ready
             preDeployCommand: |

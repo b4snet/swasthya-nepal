@@ -21,6 +21,7 @@ function makeDepartment(Organization $org, Facility $facility): Department
     return Department::factory()->create([
         'tenant_id' => $org->getKey(),
         'facility_id' => $facility->getKey(),
+        'name' => 'Department-'.\Illuminate\Support\Str::ulid(),
     ]);
 }
 
