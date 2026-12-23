@@ -136,6 +136,10 @@ jobs:
           echo "$ROLE" | grep -q '^swasthya_app|f|f$'
         timeout-minutes: 2
 
+      - name: Prepare testing environment
+        run: cp .env.testing.example .env.testing
+        timeout-minutes: 1
+
       - name: Run full test suite (unit, integration, API, database, RLS, isolation, audit)
         run: |
           DB_HOST=127.0.0.1 DB_PORT=54329 DB_DATABASE=swasthya_ci \

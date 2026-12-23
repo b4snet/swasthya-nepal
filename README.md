@@ -26,7 +26,7 @@ Deploy `frontend/` as the Vercel project root. Set `SWASTHYA_API_ORIGIN` to the 
 
 ## Verification
 
-Run `npm test` and `npm run build` in `frontend/`. Run `php artisan test` in `backend/` against a disposable PostgreSQL test database configured with the application role. GitHub Actions also runs the project checks.
+Run `npm test` and `npm run build` in `frontend/`. Copy `backend/.env.testing.example` to `backend/.env.testing`, then run `php artisan test` against a disposable PostgreSQL test database configured with the application role. Supply database credentials through environment variables. GitHub Actions also runs the project checks.
 
 ## Documentation
 

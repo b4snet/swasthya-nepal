@@ -3,11 +3,12 @@
 namespace App\Services;
 
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use App\Support\AuditLogger;
 
 class RoleOnboardingService
 {
+    public function __construct(private readonly AuditLogger $audit) {}
+
     /**
      * @return array<int, array{key: string, title: string, fields: array<string, array{label: string, type: string, required: bool, options?: array<int, string>}>}>
      */
@@ -107,24 +108,19 @@ class RoleOnboardingService
             'onboarding_step' => null,
         ]);
 
-        // Audit the completion (best-effort — audit may fail if RLS claims are not set)
+        // The logger uses a nested transaction so a failed audit insert cannot
+        // leave the surrounding PostgreSQL transaction aborted.
         try {
-            $tenantId = $user->roleAssignments()->first()?->tenant_id;
-            DB::table('audit_events')->insert([
-                'id' => Str::uuid(),
-                'tenant_id' => $tenantId,
-                'actor_id' => $user->id,
-                'action' => 'onboarding.completed',
-                'subject_type' => 'User',
-                'subject_id' => $user->id,
-                'payload' => json_encode([
-                    'role' => $user->primaryRole(),
-                    'steps_completed' => array_keys($user->profile_data ?? []),
-                ]),
-                'created_at' => now(),
-            ]);
+            $this->audit->record(
+                'onboarding.completed',
+                'users',
+                $user->getKey(),
+                ['steps_completed' => array_keys($user->profile_data ?? [])],
+                actor: $user,
+                tenantId: $user->roleAssignments()->first()?->tenant_id,
+            );
         } catch (\Throwable) {
-            // Audit logging is non-critical for onboarding completion
+            // Onboarding can finish even when audit storage is unavailable.
         }
 
         return $user->fresh();

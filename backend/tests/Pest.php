@@ -160,3 +160,17 @@ function claimsTenants(ConnectionInterface $c): array
 
     return $t;
 }
+
+/** Run a fixture operation with the platform claim, restoring the prior context. */
+function withRlsPlatform(ConnectionInterface $c, callable $callback): mixed
+{
+    $previous = (string) ($c->selectOne("select current_setting('request.jwt.claims', true) as value")->value ?? '');
+    $claims = json_decode($previous, true) ?: [];
+    $claims['app_is_platform'] = 'true';
+    $c->statement('select set_config(?, ?, true)', ['request.jwt.claims', json_encode($claims)]);
+    try {
+        return $callback();
+    } finally {
+        $c->statement('select set_config(?, ?, true)', ['request.jwt.claims', $previous]);
+    }
+}
