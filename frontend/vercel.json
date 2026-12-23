@@ -5,6 +5,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "/api/proxy?__swasthya_path=:path*"
+    },
+    {
       "source": "/((?!api/|assets/|icons/|manifest\\.json$|sw\\.js$|index\\.html$).*)",
       "destination": "/index.html"
     }

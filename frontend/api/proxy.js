@@ -27,10 +27,17 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: { message: 'API service is not configured.' } });
   }
 
-  const path = req.url ?? '';
-  if (!path.startsWith('/api/') || path.startsWith('//') || !['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'].includes(req.method)) {
+  const incoming = new URL(req.url ?? '/', 'https://frontend.invalid');
+  let path = incoming.pathname;
+  if (path === '/api/proxy') {
+    const rewritten = incoming.searchParams.get('__swasthya_path');
+    incoming.searchParams.delete('__swasthya_path');
+    path = '/api/' + (rewritten ?? '');
+  }
+  if (!path.startsWith('/api/v1/') || path.includes('..') || path.includes('\\') || !['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'].includes(req.method)) {
     return res.status(400).json({ error: { message: 'Invalid API request.' } });
   }
+  path += incoming.search;
 
   const headers = new Headers();
   for (const name of requestHeaders) {
