@@ -1,6 +1,9 @@
 <?php
 
+use App\Models\AuditEvent;
+use App\Models\User;
 use App\Services\BreachedPasswordService;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\Identity;
 
@@ -83,8 +86,8 @@ it('rejects a breached password on password change', function () {
     ])->assertStatus(422)->assertJsonPath('error.code', 'BREACHED_PASSWORD');
 
     // The credential is unchanged; the event is audited.
-    expect(\App\Models\AuditEvent::query()->where('action', 'auth.password_change_failed')->count())->toBe(1)
-        ->and(\Illuminate\Support\Facades\Hash::check(Identity::PASSWORD, $user->fresh()->password_hash))->toBeTrue();
+    expect(AuditEvent::query()->where('action', 'auth.password_change_failed')->count())->toBe(1)
+        ->and(Hash::check(Identity::PASSWORD, $user->fresh()->password_hash))->toBeTrue();
 });
 
 it('allows a non-breached password on change', function () {
@@ -124,5 +127,5 @@ it('rejects a breached password when provisioning a user', function () {
             'facilityId' => $facility->getKey(),
         ])->assertStatus(422)->assertJsonPath('error.code', 'BREACHED_PASSWORD');
 
-    expect(\App\Models\User::query()->where('email', 'nurse@two.test')->exists())->toBeFalse();
+    expect(User::query()->where('email', 'nurse@two.test')->exists())->toBeFalse();
 });

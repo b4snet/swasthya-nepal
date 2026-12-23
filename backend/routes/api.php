@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\CdssController;
 use App\Http\Controllers\Api\CommunicationController;
 use App\Http\Controllers\Api\ComplianceController;
 use App\Http\Controllers\Api\ConsentController;
+use App\Http\Controllers\Api\CredentialController;
 use App\Http\Controllers\Api\CriticalValueEventController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DataGovernanceController;
@@ -1114,17 +1115,17 @@ Route::middleware(['throttle:api', 'auth:sanctum', ResolveTenantContext::class])
         ->middleware('authorize:assets:maintain');
 
     // ── HR/Asset gap closure — credentials, calibration, incidents, disposal, transfers ──
-    Route::get('credentials', [\App\Http\Controllers\Api\CredentialController::class, 'index'])
+    Route::get('credentials', [CredentialController::class, 'index'])
         ->middleware('authorize:hr:employee');
-    Route::post('credentials', [\App\Http\Controllers\Api\CredentialController::class, 'store'])
+    Route::post('credentials', [CredentialController::class, 'store'])
         ->middleware('authorize:hr:employee');
-    Route::get('credentials/{credential}', [\App\Http\Controllers\Api\CredentialController::class, 'show'])
+    Route::get('credentials/{credential}', [CredentialController::class, 'show'])
         ->middleware('authorize:hr:employee');
-    Route::patch('credentials/{credential}', [\App\Http\Controllers\Api\CredentialController::class, 'update'])
+    Route::patch('credentials/{credential}', [CredentialController::class, 'update'])
         ->middleware('authorize:hr:employee');
-    Route::post('credentials/{credential}/verify', [\App\Http\Controllers\Api\CredentialController::class, 'verify'])
+    Route::post('credentials/{credential}/verify', [CredentialController::class, 'verify'])
         ->middleware('authorize:hr:employee');
-    Route::get('credentials-expiring', [\App\Http\Controllers\Api\CredentialController::class, 'expiring'])
+    Route::get('credentials-expiring', [CredentialController::class, 'expiring'])
         ->middleware('authorize:hr:employee');
 
     Route::post('assets/{asset}/calibration', [AssetController::class, 'storeCalibration'])
@@ -1144,9 +1145,9 @@ Route::middleware(['throttle:api', 'auth:sanctum', ResolveTenantContext::class])
     Route::get('assets/{asset}/disposals', [AssetController::class, 'disposals'])
         ->middleware('authorize:assets:retire');
 
-    Route::post('staff/{staff}/transfer', [\App\Http\Controllers\Api\HrController::class, 'transferStaff'])
+    Route::post('staff/{staff}/transfer', [HrController::class, 'transferStaff'])
         ->middleware('authorize:hr:employee');
-    Route::get('staff/{staff}/transfers', [\App\Http\Controllers\Api\HrController::class, 'staffTransfers'])
+    Route::get('staff/{staff}/transfers', [HrController::class, 'staffTransfers'])
         ->middleware('authorize:hr:employee');
 
     // Phase 3 slice 20 — Operating Theatre (ROADMAP Phase 16, PRODUCT

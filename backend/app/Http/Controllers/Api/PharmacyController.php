@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Charge;
 use App\Models\InventoryItem;
 use App\Models\InventoryMovement;
+use App\Models\MarEntry;
+use App\Models\Patient;
 use App\Models\Prescription;
 use App\Models\PrescriptionLine;
 use App\Models\Staff;
@@ -372,7 +374,7 @@ final class PharmacyController extends Controller
         $tenantId = (string) $context->tenantId();
 
         // Verify the patient exists and is in scope.
-        $patient = \App\Models\Patient::query()
+        $patient = Patient::query()
             ->where('tenant_id', $tenantId)
             ->where('id', $patientId)
             ->first();
@@ -411,7 +413,7 @@ final class PharmacyController extends Controller
         }
 
         // Dispensed medications (lines with dispensed stamps).
-        $dispensedLines = \App\Models\PrescriptionLine::query()
+        $dispensedLines = PrescriptionLine::query()
             ->where('tenant_id', $tenantId)
             ->where('patient_id', $patientId) // through prescription
             ->where('status', PrescriptionLine::STATUS_DISPENSED)
@@ -438,7 +440,7 @@ final class PharmacyController extends Controller
         }
 
         // MAR entries (administered medications for IPD).
-        $marEntries = \App\Models\MarEntry::query()
+        $marEntries = MarEntry::query()
             ->where('tenant_id', $tenantId)
             ->whereHas('prescriptionLine', fn ($q) => $q->whereHas('prescription', fn ($pq) => $pq->where('patient_id', $patientId)))
             ->with('prescriptionLine.medication:id,generic_name,brand_name,strength')
@@ -464,6 +466,7 @@ final class PharmacyController extends Controller
         usort($history, function ($a, $b) {
             $dateA = $a['date'] ?? $a['scheduledAt'] ?? '';
             $dateB = $b['date'] ?? $b['scheduledAt'] ?? '';
+
             return strcmp($dateB, $dateA);
         });
 

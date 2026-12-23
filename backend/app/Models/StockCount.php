@@ -24,7 +24,9 @@ class StockCount extends Model
     use HasFactory, HasUuid;
 
     public const STATUS_COUNTED = 'counted';
+
     public const STATUS_REVIEWED = 'reviewed';
+
     public const STATUS_REJECTED = 'rejected';
 
     /**

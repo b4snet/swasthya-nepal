@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-
 /**
  * Generic specialty patient profile. Replaces per-specialty profile models
  * (e.g. OncologyProfile) with a single configurable entity linked to a

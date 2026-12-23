@@ -6,6 +6,7 @@ use App\Models\Organization;
 use App\Models\Patient;
 use App\Models\QueueEntry;
 use App\Models\QueueEntryHistory;
+use Illuminate\Support\Str;
 use Tests\Support\Identity;
 
 /**
@@ -21,7 +22,7 @@ function makeDepartment(Organization $org, Facility $facility): Department
     return Department::factory()->create([
         'tenant_id' => $org->getKey(),
         'facility_id' => $facility->getKey(),
-        'name' => 'Department-'.\Illuminate\Support\Str::ulid(),
+        'name' => 'Department-'.Str::ulid(),
     ]);
 }
 

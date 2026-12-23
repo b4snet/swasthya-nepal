@@ -13,6 +13,7 @@ use App\Models\RadiologyReport;
 use App\Models\Study;
 use App\Support\ErrorCodes;
 use App\Support\TenantContext;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -734,8 +735,8 @@ final class RadiologyService
      */
     public function isModalityAvailable(Modality $modality, string $scheduledAt): bool
     {
-        $date = \Carbon\Carbon::parse($scheduledAt)->toDateString();
-        $time = \Carbon\Carbon::parse($scheduledAt)->format('H:i:s');
+        $date = Carbon::parse($scheduledAt)->toDateString();
+        $time = Carbon::parse($scheduledAt)->format('H:i:s');
 
         // Check if modality is active
         if ($modality->status !== Modality::STATUS_ACTIVE) {
@@ -752,11 +753,11 @@ final class RadiologyService
                 $query->whereNull('start_time')
                     ->orWhere(function ($q) use ($time) {
                         $q->where('start_time', '<=', $time)
-                          ->where(function ($q2) use ($time) {
-                              $q2->whereNull('end_time')
-                                 ->orWhere('end_time', '>=', $time);
-                          });
-                      });
+                            ->where(function ($q2) use ($time) {
+                                $q2->whereNull('end_time')
+                                    ->orWhere('end_time', '>=', $time);
+                            });
+                    });
             })
             ->where('deleted_at', null)
             ->first();
@@ -765,6 +766,7 @@ final class RadiologyService
             if ($exception->is_blocked) {
                 return false; // blocked time
             }
+
             // extra hours = available
             return true;
         }

@@ -38,7 +38,6 @@ return new class extends Migration
         // DELETE policy
         DB::statement('create policy modality_schedule_exceptions_delete on modality_schedule_exceptions for delete to swasthya_app using (tenant_id = public.swasthya_rls_tenant_id() and (facility_id = public.swasthya_rls_facility_id() or public.swasthya_rls_facility_id() is null))');
 
-
         // study_events
         Schema::table('study_events', function ($table) {
             // Already has tenant_id, facility_id + composite FKs

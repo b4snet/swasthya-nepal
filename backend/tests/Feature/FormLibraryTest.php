@@ -158,7 +158,7 @@ it('form submission status values are correct', function () {
     foreach ($statuses as $status) {
         $template = FormTemplate::create([
             'tenant_id' => $this->org->getKey(),
-            'code' => 'STATUS-'. strtoupper($status),
+            'code' => 'STATUS-'.strtoupper($status),
             'name' => ucfirst($status).' Test',
             'slug' => $status.'-test',
             'category' => 'clinical',

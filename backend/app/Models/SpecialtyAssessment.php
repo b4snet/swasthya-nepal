@@ -6,7 +6,6 @@ use App\Models\Concerns\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-
 /**
  * Specialty-specific assessment linked to a SpecialtyProfile. Uses the
  * shared form/template engine — assessment_type references a FormTemplate

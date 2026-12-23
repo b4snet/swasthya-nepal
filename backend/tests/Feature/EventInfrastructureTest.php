@@ -450,7 +450,7 @@ it('handles mixed success and failure events in one batch', function (): void {
 
 it('records integration events with direction, type, and correlation', function (): void {
     $integration = Integration::factory()->create();
-    $service = app(App\Services\IntegrationRegistryService::class);
+    $service = app(IntegrationRegistryService::class);
 
     $event = $service->recordEvent(
         $integration,
@@ -472,7 +472,7 @@ it('records integration events with direction, type, and correlation', function 
 
 it('retries integration events with bounded budget and quarantines', function (): void {
     $integration = Integration::factory()->create();
-    $service = app(App\Services\IntegrationRegistryService::class);
+    $service = app(IntegrationRegistryService::class);
 
     $event = $service->recordEvent($integration, 'outbound', 'test', []);
 
@@ -489,7 +489,7 @@ it('retries integration events with bounded budget and quarantines', function ()
 
 it('rejects invalid integration event direction', function (): void {
     $integration = Integration::factory()->create();
-    $service = app(App\Services\IntegrationRegistryService::class);
+    $service = app(IntegrationRegistryService::class);
 
     expect(fn () => $service->recordEvent($integration, 'sideways', 'test', []))
         ->toThrow(ApiException::class, 'direction');

@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\ApiException;
 use App\Models\AuditEvent;
 use App\Models\DomainEvent;
 use App\Models\Organization;
@@ -57,7 +58,7 @@ it('transitionStatus rejects an illegal transition with a 409', function (): voi
     $org = Identity::organization(['status' => Organization::STATUS_OFFBOARDED]);
 
     expect(fn () => $org->transitionStatus(Organization::STATUS_ACTIVE))
-        ->toThrow(App\Exceptions\ApiException::class, 'not permitted');
+        ->toThrow(ApiException::class, 'not permitted');
 });
 
 it('a platform admin can suspend an active tenant', function (): void {

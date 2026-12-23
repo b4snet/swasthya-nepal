@@ -8,7 +8,6 @@ use App\Models\Patient;
 use App\Models\PortalAccount;
 use App\Models\PortalInvitation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
@@ -20,8 +19,11 @@ class PortalActivationTest extends TestCase
     use RefreshDatabase;
 
     private Organization $org;
+
     private Facility $facility;
+
     private PortalAccount $portalAccount;
+
     private Patient $patient;
 
     protected function setUp(): void

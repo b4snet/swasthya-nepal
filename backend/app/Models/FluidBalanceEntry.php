@@ -19,6 +19,7 @@ class FluidBalanceEntry extends Model
     use HasFactory, HasUuid;
 
     public const DIRECTION_INTAKE = 'intake';
+
     public const DIRECTION_OUTPUT = 'output';
 
     /**

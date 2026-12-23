@@ -46,7 +46,7 @@ return new class extends Migration
 
         // Update studies status CHECK constraint to include new statuses
         DB::statement(
-            "alter table studies drop constraint if exists chk_studies_status"
+            'alter table studies drop constraint if exists chk_studies_status'
         );
         DB::statement(
             "alter table studies add constraint chk_studies_status check (status in ('ordered', 'scheduled', 'arrived', 'in_progress', 'acquired', 'pending_interpretation', 'performed', 'reported', 'verified', 'cancelled', 'rejected'))"
@@ -63,7 +63,6 @@ return new class extends Migration
         // Index for result delivery queries
         DB::statement('create index idx_studies_tenant_facility_released on studies (tenant_id, facility_id, report_released_at)');
 
-
         // ── Modalities enhancements ───────────────────────────────────────
         Schema::table('modalities', function (Blueprint $table): void {
             $table->text('location')->nullable()->after('status');
@@ -75,12 +74,11 @@ return new class extends Migration
 
         // Update modality status CHECK (allow 'maintenance')
         DB::statement(
-            "alter table modalities drop constraint if exists chk_modalities_status"
+            'alter table modalities drop constraint if exists chk_modalities_status'
         );
         DB::statement(
             "alter table modalities add constraint chk_modalities_status check (status in ('active', 'inactive', 'down', 'maintenance'))"
         );
-
 
         // ── Radiology Reports enhancements ────────────────────────────────
         Schema::table('radiology_reports', function (Blueprint $table): void {
@@ -88,7 +86,6 @@ return new class extends Migration
             $table->json('findings')->nullable()->after('critical_findings'); // coded findings: [{code, name, value, unit, status}]
             $table->json('measurements')->nullable()->after('findings'); // measurements: [{name, value, unit, reference_range}]
         });
-
 
         // ── Image References enhancements ─────────────────────────────────
         Schema::table('image_references', function (Blueprint $table): void {
@@ -127,11 +124,11 @@ return new class extends Migration
         });
 
         // Restore original CHECK constraints
-        DB::statement("alter table studies drop constraint if exists chk_studies_status");
+        DB::statement('alter table studies drop constraint if exists chk_studies_status');
         DB::statement(
             "alter table studies add constraint chk_studies_status check (status in ('ordered', 'scheduled', 'performed', 'reported', 'cancelled'))"
         );
-        DB::statement("alter table modalities drop constraint if exists chk_modalities_status");
+        DB::statement('alter table modalities drop constraint if exists chk_modalities_status');
         DB::statement(
             "alter table modalities add constraint chk_modalities_status check (status in ('active', 'inactive', 'down'))"
         );

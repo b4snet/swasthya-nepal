@@ -14,6 +14,7 @@ use App\Http\Requests\Assets\TransferAssetRequest;
 use App\Models\Asset;
 use App\Models\AssetCategory;
 use App\Models\AssetTransfer;
+use App\Models\EquipmentIncident;
 use App\Models\IotReading;
 use App\Models\MaintenanceSchedule;
 use App\Models\Staff;
@@ -607,16 +608,16 @@ final class AssetController extends Controller
             'document_id' => 'nullable|uuid',
         ]);
 
-        /** @var \App\Services\HrAssetsService $service */
-        $service = app(\App\Services\HrAssetsService::class);
+        /** @var HrAssetsService $service */
+        $service = app(HrAssetsService::class);
 
         $record = $service->recordCalibration(
             $asset->tenant_id,
             $asset->facility_id,
             $asset->getKey(),
             $validated['calibration_type'],
-            \Carbon\CarbonImmutable::parse($validated['calibrated_at']),
-            \Carbon\CarbonImmutable::parse($validated['due_at']),
+            CarbonImmutable::parse($validated['calibrated_at']),
+            CarbonImmutable::parse($validated['due_at']),
             $validated['result'],
             $validated['provider'] ?? null,
             $validated['notes'] ?? null,
@@ -658,8 +659,8 @@ final class AssetController extends Controller
             'severity' => 'required|string|in:low,medium,high,critical',
         ]);
 
-        /** @var \App\Services\HrAssetsService $service */
-        $service = app(\App\Services\HrAssetsService::class);
+        /** @var HrAssetsService $service */
+        $service = app(HrAssetsService::class);
 
         $incident = $service->reportIncident(
             $asset->tenant_id,
@@ -668,7 +669,7 @@ final class AssetController extends Controller
             $validated['incident_type'],
             $validated['description'],
             $validated['reported_by_staff_id'],
-            \Carbon\CarbonImmutable::parse($validated['occurred_at']),
+            CarbonImmutable::parse($validated['occurred_at']),
             $validated['severity'],
             $this->currentStaffId(TenantContext::current(), $asset->facility_id),
         );
@@ -681,7 +682,7 @@ final class AssetController extends Controller
         return response()->json($incident, 201);
     }
 
-    public function resolveIncident(Request $request, \App\Models\EquipmentIncident $incident): JsonResponse
+    public function resolveIncident(Request $request, EquipmentIncident $incident): JsonResponse
     {
         AccessCheck::scoped($incident, write: true);
 
@@ -689,8 +690,8 @@ final class AssetController extends Controller
             'resolution' => 'required|string|max:2000',
         ]);
 
-        /** @var \App\Services\HrAssetsService $service */
-        $service = app(\App\Services\HrAssetsService::class);
+        /** @var HrAssetsService $service */
+        $service = app(HrAssetsService::class);
 
         $resolved = $service->resolveIncident(
             $incident,
@@ -732,15 +733,15 @@ final class AssetController extends Controller
             'notes' => 'nullable|string|max:2000',
         ]);
 
-        /** @var \App\Services\HrAssetsService $service */
-        $service = app(\App\Services\HrAssetsService::class);
+        /** @var HrAssetsService $service */
+        $service = app(HrAssetsService::class);
 
         $disposal = $service->disposeAsset(
             $asset,
             $validated['disposal_type'],
             $validated['reason'],
             $validated['authorized_by_staff_id'],
-            \Carbon\CarbonImmutable::parse($validated['disposed_at']),
+            CarbonImmutable::parse($validated['disposed_at']),
             $validated['performed_by_staff_id'] ?? null,
             $validated['authorization_ref'] ?? null,
             $validated['notes'] ?? null,

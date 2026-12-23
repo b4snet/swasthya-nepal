@@ -19,11 +19,15 @@ class CalibrationRecord extends Model
     use HasFactory, HasUuid;
 
     public const TYPE_INTERNAL = 'internal';
+
     public const TYPE_EXTERNAL = 'external';
+
     public const TYPE_VENDOR = 'vendor';
 
     public const RESULT_PASS = 'pass';
+
     public const RESULT_FAIL = 'fail';
+
     public const RESULT_CONDITIONAL = 'conditional';
 
     /**

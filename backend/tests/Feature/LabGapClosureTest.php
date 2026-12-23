@@ -1,12 +1,9 @@
 <?php
 
-use App\Models\CriticalValueEvent;
 use App\Models\Department;
 use App\Models\Encounter;
 use App\Models\Facility;
 use App\Models\LabOrder;
-use App\Models\LabOrderItem;
-use App\Models\LabResultVersion;
 use App\Models\LabTest;
 use App\Models\Organization;
 use App\Models\Patient;
@@ -14,7 +11,6 @@ use App\Models\Specimen;
 use App\Models\Staff;
 use App\Models\User;
 use Tests\Support\Identity;
-use Tests\TestCase;
 
 /**
  * Gap closure tests for the Laboratory / LIS module. Covers:

@@ -174,7 +174,7 @@ final class StockCountController extends Controller
         $decision = $validated['decision'];
         $newStatus = $decision === 'approved' ? StockCount::STATUS_REVIEWED : StockCount::STATUS_REJECTED;
 
-        DB::transaction(function () use ($stockCount, $newStatus, $staff, $userId): void {
+        DB::transaction(function () use ($stockCount, $newStatus, $staff): void {
             $updated = DB::table('stock_counts')
                 ->where('tenant_id', $stockCount->tenant_id)
                 ->where('id', $stockCount->getKey())

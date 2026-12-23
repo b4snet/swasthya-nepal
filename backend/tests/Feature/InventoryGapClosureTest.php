@@ -1,16 +1,13 @@
 <?php
 
-use App\Models\GoodsReceipt;
 use App\Models\InventoryItem;
 use App\Models\InventoryMovement;
-use App\Models\InventoryTransfer;
 use App\Models\Medication;
-use App\Models\Patient;
 use App\Models\PurchaseOrder;
-use App\Models\PurchaseOrderLine;
 use App\Models\PurchaseRequest;
 use App\Models\StockBatch;
 use App\Models\Vendor;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Identity;
 
 /**
@@ -234,14 +231,14 @@ it('concurrent stock deductions race safely — only one wins, stock never goes 
         // Re-read the item for each attempt (simulates concurrent requests).
         $fresh = InventoryItem::query()->where('id', $item->getKey())->first();
 
-        $updated = \Illuminate\Support\Facades\DB::table('inventory_items')
+        $updated = DB::table('inventory_items')
             ->where('tenant_id', $fresh->tenant_id)
             ->where('id', $fresh->getKey())
             ->where('lock_version', $fresh->lock_version)
             ->where('quantity_on_hand', '>=', 8)
             ->update([
-                'quantity_on_hand' => \Illuminate\Support\Facades\DB::raw('quantity_on_hand - 8'),
-                'lock_version' => \Illuminate\Support\Facades\DB::raw('lock_version + 1'),
+                'quantity_on_hand' => DB::raw('quantity_on_hand - 8'),
+                'lock_version' => DB::raw('lock_version + 1'),
                 'updated_by' => $admin->getKey(),
                 'updated_at' => now(),
             ]);

@@ -6,7 +6,6 @@ use App\Models\Concerns\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-
 /**
  * Versioned care plan shared across specialties. Each plan belongs to a
  * SpecialtyProfile and tracks goals, interventions, responsible staff,

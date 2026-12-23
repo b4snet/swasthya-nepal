@@ -9,7 +9,6 @@ use App\Models\InventoryMovement;
 use App\Models\Medication;
 use App\Models\StockBatch;
 use App\Models\Wastage;
-use App\Support\AccessCheck;
 use App\Support\AuditLogger;
 use App\Support\Envelope;
 use App\Support\ErrorCodes;

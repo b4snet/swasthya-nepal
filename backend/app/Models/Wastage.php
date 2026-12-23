@@ -25,10 +25,15 @@ class Wastage extends Model
     use HasFactory, HasUuid;
 
     public const REASON_EXPIRED = 'expired';
+
     public const REASON_DAMAGED = 'damaged';
+
     public const REASON_CONTAMINATED = 'contaminated';
+
     public const REASON_RECALLED = 'recalled';
+
     public const REASON_PARTIAL_USE = 'partial_use';
+
     public const REASON_OTHER = 'other';
 
     /**

@@ -3,8 +3,6 @@
 namespace Database\Factories;
 
 use App\Models\CalibrationRecord;
-use App\Models\Asset;
-use App\Models\Staff;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class CalibrationRecordFactory extends Factory
