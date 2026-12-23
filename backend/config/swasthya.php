@@ -78,4 +78,19 @@ return [
         'tenant' => (int) env('SWASTHYA_RATE_LIMIT_TENANT', 0),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | One-time admin bootstrap (disabled by default)
+    |--------------------------------------------------------------------------
+    |
+    | Guarded by both ALLOW_BOOTSTRAP=true and a non-empty BOOTSTRAP_TOKEN
+    | verified in constant time via X-Bootstrap-Token. Never leave enabled
+    | after initial provisioning.
+    |
+    */
+    'bootstrap' => [
+        'enabled' => (bool) env('ALLOW_BOOTSTRAP', false),
+        'token' => (string) env('BOOTSTRAP_TOKEN', ''),
+    ],
+
 ];
