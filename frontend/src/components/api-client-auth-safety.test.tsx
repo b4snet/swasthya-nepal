@@ -556,13 +556,11 @@ describe('Phase 228 — Retry semantics', () => {
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 
-  it('retries PATCH (idempotent)', async () => {
+  it('does NOT retry PATCH without an idempotency guarantee', async () => {
     tokenStore.set(VALID_TOKENS);
-    mockFetch
-      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
-      .mockResolvedValueOnce(jsonResponse({ id: '1' }));
-    const result = await api.request<{ id: string }>('/api/v1/test', { method: 'PATCH', body: {}, retries: 1 });
-    expect(result).toEqual({ id: '1' });
+    mockFetch.mockRejectedValue(new TypeError('Failed to fetch'));
+    await expect(api.request('/api/v1/test', { method: 'PATCH', body: {}, retries: 1 })).rejects.toMatchObject({ code: 'NETWORK' });
+    expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 
   it('does NOT retry DELETE', async () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthProvider';
 import { TenantProvider } from './context/TenantContext';
@@ -31,6 +31,6 @@ describe('mini', () => {
         </ToastProvider></TenantProvider></I18nProvider></AuthProvider>
       </MemoryRouter>,
     );
-    expect(await screen.findByText('Emergency Department')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('Emergency Department')).toBeInTheDocument());
   });
 });

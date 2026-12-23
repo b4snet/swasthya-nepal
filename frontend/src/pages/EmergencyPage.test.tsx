@@ -69,7 +69,7 @@ describe('EmergencyPage contract alignment', () => {
   it('renders the server queue with complaint and the server-truth census', async () => {
     renderEmergency();
 
-    expect(await screen.findByText('Emergency Department')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('Emergency Department')).toBeInTheDocument());
     // Queue entry from the server payload (contract: presentingComplaint).
     expect(await screen.findByText('Chest pain')).toBeInTheDocument();
     // Census totals come from the server dashboard, not client math.
@@ -168,7 +168,7 @@ describe('EmergencyPage contract alignment', () => {
     // the buttons must not render (backend remains authoritative).
     renderEmergency(['doctor']);
 
-    expect(await screen.findByText('Emergency Department')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('Emergency Department')).toBeInTheDocument());
     await waitFor(() => expect(screen.queryByRole('button', { name: 'New Registration' })).not.toBeInTheDocument());
     expect(screen.queryByRole('button', { name: 'Disposition' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Immediate Tx' })).not.toBeInTheDocument();

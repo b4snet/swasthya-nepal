@@ -24,3 +24,8 @@
 Thumbs.db
 .idea/
 .vscode/
+
+# Generated Vite cache
+.vite/
+
+node_modules/
