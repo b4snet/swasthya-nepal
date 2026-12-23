@@ -5,6 +5,8 @@ import { useAuth } from '../auth/AuthProvider';
 import { useI18n } from '../i18n/I18nProvider';
 import { Button, Input } from '../components/ui';
 import { ApiError } from '../api/client';
+import { BrandLandscape, BrandMark } from '../components/BrandLandscape';
+import { Globe, ShieldCheck } from 'lucide-react';
 import './login.css';
 
 /**
@@ -24,7 +26,7 @@ async function fetchEnvironment(): Promise<string> {
 
 export function LoginPage() {
   const { login, sessionExpiredReason, clearExpiredReason } = useAuth();
-  const { t } = useI18n();
+  const { t, locale, setLocale } = useI18n();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -67,14 +69,22 @@ export function LoginPage() {
 
   return (
     <main className="login">
+      <aside className="login__story">
+        <div className="login__story-brand"><BrandMark size={42} /><strong>Swasthya</strong></div>
+        <div className="login__story-copy">
+          <span className="login__story-eyebrow">{t('shell.brandSubtitle')}</span>
+          <h2>{t('login.brandTitle')}</h2>
+          <p>{t('login.brandDescription')}</p>
+        </div>
+        <BrandLandscape className="login__landscape" />
+      </aside>
+      <div className="login__form-panel">
+        <button className="login__language" type="button" onClick={() => setLocale(locale === 'en' ? 'ne' : 'en')}>
+          <Globe size={16} /> {locale === 'en' ? 'नेपाली' : 'English'}
+        </button>
       <div className="login__card card">
         <div className="login__brand">
-          <div className="login__mark-wrap" aria-hidden="true">
-            <svg width="32" height="32" viewBox="0 0 28 28" fill="none">
-              <rect width="28" height="28" rx="6" fill="#0f766e"/>
-              <path d="M8 14h12M14 8v12" stroke="#fff" strokeWidth="2.2" strokeLinecap="round"/>
-            </svg>
-          </div>
+          <span className="login__access-label"><ShieldCheck size={15} /> {t('login.secure')}</span>
           <h1>{t('app.name')}</h1>
           <p className="login__subtitle">{t('login.subtitle')}</p>
           {appEnv && appEnv !== 'production' && (
@@ -122,6 +132,7 @@ export function LoginPage() {
             <Link to="/forgot-password">Forgot password?</Link>
           </p>
         </form>
+      </div>
       </div>
     </main>
   );

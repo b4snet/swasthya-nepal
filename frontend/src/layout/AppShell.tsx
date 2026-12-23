@@ -9,6 +9,7 @@ import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import { useI18n } from '../i18n/I18nProvider';
 import { Button, Dialog } from '../components/ui';
 import { useAccess } from '../auth/useAccess';
+import { BrandMark } from '../components/BrandLandscape';
 // ContextSurface removed — Phase 129: workspace rail replaces overlay pattern
 import { lazy, Suspense } from 'react';
 const ContextBar = lazy(() => import('../components/contextual/ContextBar').then(m => ({ default: m.ContextBar })));
@@ -32,15 +33,8 @@ import {
   type NavModule,
 } from '../navigation/modules';
 import { ModuleWorkspaceRail } from '../navigation/ModuleWorkspaceRail';
+import { preferredModules } from '../navigation/rolePriorities';
 import './shell.css';
-
-/** Time-of-day greeting */
-function getGreeting(): string {
-  const h = new Date().getHours();
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  return 'Good evening';
-}
 
 // ── Facility switcher ──
 function FacilitySwitcher() {
@@ -182,42 +176,6 @@ function UserMenu() {
   );
 }
 
-// ── Sidebar user/logout ──
-function SidebarUser() {
-  const { logout } = useAuth();
-  const { t } = useI18n();
-  const nav = useNavigate();
-  const [confirmLogout, setConfirmLogout] = useState(false);
-
-  const onLogout = async () => {
-    setConfirmLogout(false);
-    await logout();
-    nav('/login', { replace: true });
-  };
-
-  return (
-    <>
-      <button type="button" className="sidebar-logout" onClick={() => setConfirmLogout(true)}>
-        <LogOut size={16} />
-        <span>{t('shell.signOut')}</span>
-      </button>
-      <Dialog
-        open={confirmLogout}
-        onClose={() => setConfirmLogout(false)}
-        title={t('shell.confirmLogout')}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setConfirmLogout(false)}>{t('common.cancel')}</Button>
-            <Button variant="danger" onClick={() => void onLogout()}>{t('shell.signOut')}</Button>
-          </>
-        }
-      >
-        <p>{t('shell.confirmLogoutMessage')}</p>
-      </Dialog>
-    </>
-  );
-}
-
 // ── Sidebar: primary domain navigation only (no expanding children) ──
 function Sidebar({
   modules,
@@ -237,13 +195,26 @@ function Sidebar({
     navigate(m.defaultTo);
   };
 
-  const isActive = (m: NavModule) =>
-    pathname === m.routePrefix || pathname.startsWith(m.routePrefix + '/');
+  const activeKey = getActiveModule(pathname)?.key;
+  const isActive = (m: NavModule) => m.key === activeKey;
 
+  const groups = [
+    { label: t('shell.overview'), keys: ['dashboard', 'mywork'] },
+    { label: t('shell.care'), keys: ['clinical', 'emergency', 'inpatient', 'icu', 'ot', 'oncology'] },
+    { label: t('shell.diagnostics'), keys: ['laboratory', 'radiology', 'pharmacy', 'bloodbank'] },
+    { label: t('shell.operations'), keys: ['finance', 'procurement', 'staff', 'quality', 'communications', 'analytics', 'admin'] },
+  ];
+  const known = new Set(groups.flatMap((group) => group.keys));
+  groups.push({ label: t('shell.other'), keys: modules.filter((m) => !known.has(m.key)).map((m) => m.key) });
   return (
     <aside className={`sidebar ${collapsed ? 'sidebar--collapsed' : ''}`} role="navigation" aria-label="Main navigation">
       <div className="sidebar__items">
-        {modules.map((m) => {
+        {groups.map((group) => {
+          const items = modules.filter((m) => group.keys.includes(m.key));
+          if (!items.length) return null;
+          return <div className="sidebar__group" key={group.label}>
+            {!collapsed && <div className="sidebar__group-label">{group.label}</div>}
+            {items.map((m) => {
           const active = isActive(m);
           const isActiveDomain = active && !m.persistent && m.children.length > 0;
 
@@ -269,6 +240,8 @@ function Sidebar({
               )}
             </button>
           );
+            })}
+          </div>;
         })}
       </div>
 
@@ -398,12 +371,10 @@ export function AppShell() {
   const location = useLocation();
   const navigate = useNavigate();
   const network = useNetworkStatus();
-  const access = useAccess();
-
   const allModules = filterModulesByRole(MODULES, tenant.hasRole);
   const dashboardModule = allModules.find((m) => m.persistent);
   const visibleModules = allModules.filter((m) => !m.persistent);
-  const activeModule = getActiveModule(location.pathname);
+  const activeModule = allModules.find((m) => m.key === getActiveModule(location.pathname)?.key);
 
   // Extract patient context from URL
   const patientMatch = location.pathname.match(/^\/clinical\/patients\/([^/]+)/);
@@ -415,8 +386,9 @@ export function AppShell() {
 
 
   // Mobile bottom nav
-  const mobileModules = visibleModules.slice(0, 4);
-  const moreModules = visibleModules.slice(4);
+  const mobileOrder = preferredModules(visibleModules, tenant.roles);
+  const mobileModules = mobileOrder.slice(0, 4);
+  const moreModules = mobileOrder.slice(4);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Build the sidebar module list: Dashboard first, then other modules
@@ -442,34 +414,27 @@ export function AppShell() {
       {/* ── Top header ── */}
       <header className="app-header">
         <div className="app-header__left">
-          <span className="app-logo" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-              <rect width="28" height="28" rx="6" fill="#0f766e"/>
-              <path d="M8 14h12M14 8v12" stroke="#fff" strokeWidth="2.2" strokeLinecap="round"/>
-            </svg>
-          </span>
-          <strong className="app-title">Swasthya</strong>
+          <span className="app-logo" aria-hidden="true"><BrandMark size={36} /></span>
+          <span className="app-brand"><strong className="app-title">Swasthya</strong><span>{t('shell.brandSubtitle')}</span></span>
           <Breadcrumbs activeModule={activeModule} pathname={location.pathname} />
         </div>
         <div className="app-header__right">
-          <span className="app-greeting">
-            {getGreeting()}, {access.getDisplayName()}
-          </span>
           <button
             type="button"
-            className="lang-btn"
+            className="lang-btn workspace-search"
             onClick={() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }))}
-            title="Search (Ctrl+K)"
-            aria-label="Search"
+            title={t('shell.search')}
+            aria-label={t('shell.search')}
           >
             <Search size={15} />
+            <span>{t('shell.search')}</span><kbd>Ctrl K</kbd>
           </button>
           <button
             type="button"
             className="lang-btn"
             onClick={() => navigate('/communications/notifications')}
-            title="Notifications"
-            aria-label="Notifications"
+            title={t('nav.notifications')}
+            aria-label={t('nav.notifications')}
           >
             <Bell size={15} />
           </button>
@@ -498,18 +463,13 @@ export function AppShell() {
           onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
         />
 
-        {/* ── Module workspace rail — vertical contextual navigation ── */}
-        {!sidebarCollapsed && (
+        <div className="app-stage">
           <ModuleWorkspaceRail activeModule={activeModule} pathname={location.pathname} patientId={activePatientId} />
-        )}
-
-        {/* ── Content ── */}
-        <main className="app-content" id="content" tabIndex={-1}>
-          <WorkflowContinuitySurface />
-          <div key={location.pathname} className="page-transition">
-            <Outlet />
-          </div>
-        </main>
+          <main className="app-content" id="content" tabIndex={-1}>
+            <WorkflowContinuitySurface />
+            <div key={location.pathname} className="page-transition"><Outlet /></div>
+          </main>
+        </div>
       </div>
 
       {/* ── Mobile bottom nav ── */}
@@ -566,7 +526,6 @@ export function AppShell() {
         </div>
       )}
 
-      <SidebarUser />
 
       {tenant.ready && tenant.facilities.length > 0 && tenant.selectedFacilityId === null && (
         <div className="facility-required" role="status" data-testid="facility-required-banner">

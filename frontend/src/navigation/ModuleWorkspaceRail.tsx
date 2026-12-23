@@ -255,9 +255,11 @@ export function ModuleWorkspaceRail({
     return null;
   }
 
-  const isActiveChild = (child: NavModule['children'][number]) =>
-    pathname === child.to ||
-    (child.to !== activeModule.defaultTo && pathname.startsWith(child.to + '/'));
+  const activeChild = activeModule.children
+    .filter((child) => pathname === child.to ||
+      (child.to !== activeModule.defaultTo && pathname.startsWith(child.to + '/')))
+    .sort((a, b) => b.to.length - a.to.length)[0];
+  const isActiveChild = (child: NavModule['children'][number]) => child.key === activeChild?.key;
 
   return (
     <div className="workspace-rail" role="navigation" aria-label={`${t(activeModule.labelKey)} workspace`}>

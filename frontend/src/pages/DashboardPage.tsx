@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTenant } from '../context/TenantContext';
-import { useAccess } from '../auth/useAccess';
+import { useI18n } from '../i18n/I18nProvider';
 import {
   Users, Calendar, Clock, Bed, DollarSign, Pill, TestTube,
   Image, AlertTriangle, Stethoscope, CheckCircle, FileText,
   TrendingUp, TrendingDown, Building2, Globe,
-  ArrowRight, Siren, ClipboardList, ScanLine, Landmark, Boxes,
+  Siren,
 } from 'lucide-react';
 import {
   AreaChart, Area, BarChart, Bar,
@@ -15,6 +15,7 @@ import {
 } from 'recharts';
 import { dashboardApi, type DashboardMetrics, type ChartData } from '../api/dashboard';
 import { ClinicalCommandSurface } from '../components/ClinicalCommandSurface';
+import { WorkspaceWelcome } from '../components/WorkspaceWelcome';
 import './dashboard-premium.css';
 
 /* ── Constants ── */
@@ -33,19 +34,8 @@ function dateRange(days: number) {
   return { start: start.toISOString().slice(0, 10), end: end.toISOString().slice(0, 10) };
 }
 
-function greeting() {
-  const h = new Date().getHours();
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  return 'Good evening';
-}
-
 function currentTime() {
   return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-}
-
-function formatDate(d: Date) {
-  return d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 }
 
 function formatCurrency(minor: number) {
@@ -69,138 +59,6 @@ function formatTime(dateStr: string) {
 
 
 /* ── Workspace Quick Actions (role-specific) ── */
-interface WorkspaceLink {
-  label: string;
-  to: string;
-  icon: any;
-  color: string;
-}
-
-const ROLE_WORKSPACES: Array<{ roles: string[]; title: string; description: string; links: WorkspaceLink[] }> = [
-  {
-    roles: ['doctor'],
-    title: 'Clinical Workspace',
-    description: 'Your patients, encounters, and clinical tasks',
-    links: [
-      { label: 'Patients', to: '/clinical/patients', icon: Users, color: BLUE },
-      { label: 'Appointments', to: '/clinical/appointments', icon: Calendar, color: GREEN },
-      { label: 'Encounters', to: '/clinical/encounters', icon: Stethoscope, color: AMBER },
-      { label: 'Queue', to: '/clinical/queue', icon: ClipboardList, color: '#8b5cf6' },
-    ],
-  },
-  {
-    roles: ['nurse'],
-    title: 'Nursing Workspace',
-    description: 'Patient care, vitals, and nursing tasks',
-    links: [
-      { label: 'Nursing', to: '/nursing', icon: ClipboardList, color: BLUE },
-      { label: 'Patients', to: '/clinical/patients', icon: Users, color: GREEN },
-      { label: 'Queue', to: '/clinical/queue', icon: Clock, color: AMBER },
-    ],
-  },
-  {
-    roles: ['pharmacist'],
-    title: 'Pharmacy Workspace',
-    description: 'Prescriptions, dispensing, and inventory',
-    links: [
-      { label: 'Prescriptions', to: '/pharmacy/prescriptions', icon: Pill, color: BLUE },
-      { label: 'Dispensing', to: '/pharmacy/dispensing', icon: Pill, color: GREEN },
-      { label: 'Inventory', to: '/pharmacy/inventory', icon: Boxes, color: AMBER },
-    ],
-  },
-  {
-    roles: ['lab_technician', 'lab_supervisor'],
-    title: 'Laboratory Workspace',
-    description: 'Lab orders, results, and specimens',
-    links: [
-      { label: 'Orders', to: '/laboratory/orders', icon: TestTube, color: BLUE },
-      { label: 'Reports', to: '/laboratory/reports', icon: FileText, color: GREEN },
-    ],
-  },
-  {
-    roles: ['radiographer', 'radiologist'],
-    title: 'Radiology Workspace',
-    description: 'Imaging studies and reports',
-    links: [
-      { label: 'Worklist', to: '/radiology', icon: ScanLine, color: BLUE },
-    ],
-  },
-  {
-    roles: ['billing_clerk'],
-    title: 'Finance Workspace',
-    description: 'Billing, collections, and financial operations',
-    links: [
-      { label: 'Billing', to: '/finance/billing', icon: DollarSign, color: BLUE },
-      { label: 'Revenue Cycle', to: '/finance/revenue', icon: TrendingUp, color: GREEN },
-    ],
-  },
-  {
-    roles: ['hospital_admin', 'branch_manager'],
-    title: 'Hospital Operations',
-    description: 'Facility management and operations',
-    links: [
-      { label: 'Hospital Dashboard', to: '/hospital', icon: Building2, color: BLUE },
-      { label: 'Emergency', to: '/emergency', icon: Siren, color: RED },
-      { label: 'Beds', to: '/beds', icon: Bed, color: GREEN },
-    ],
-  },
-  {
-    roles: ['receptionist'],
-    title: 'Front Desk',
-    description: 'Patient registration and appointment management',
-    links: [
-      { label: 'Patients', to: '/clinical/patients', icon: Users, color: BLUE },
-      { label: 'Appointments', to: '/clinical/appointments', icon: Calendar, color: GREEN },
-      { label: 'Queue', to: '/clinical/queue', icon: ClipboardList, color: AMBER },
-    ],
-  },
-  {
-    roles: ['superadmin', 'org_admin', 'org_finance', 'support_agent'],
-    title: 'Administration',
-    description: 'Hospital administration',
-    links: [
-      { label: 'Administration', to: '/admin', icon: Building2, color: BLUE },
-      { label: 'Finance Settings', to: '/finance/nepal-admin', icon: Landmark, color: GREEN },
-      { label: 'Reports', to: '/reports', icon: FileText, color: AMBER },
-    ],
-  },
-];
-
-function WorkspaceQuickActions({ roles }: { roles: string[] }) {
-  const workspace = ROLE_WORKSPACES.find((w) => w.roles.some((r) => roles.includes(r)));
-  if (!workspace) return null;
-
-  return (
-    <div className="dash-section dash-animate">
-      <div className="dash-section__head">
-        <h2 className="dash-section__title">{workspace.title}</h2>
-        <p className="dash-section__sub">{workspace.description}</p>
-      </div>
-      <div className="dash-hero-kpis" style={{ gridTemplateColumns: `repeat(${Math.min(workspace.links.length, 4)}, 1fr)` }}>
-        {workspace.links.map((link) => (
-          <Link
-            key={link.to}
-            to={link.to}
-            className="dash-hero-kpi dash-hero-kpi--link"
-            style={{ textDecoration: 'none', color: 'inherit' }}
-          >
-            <div className="dash-hero-kpi__top">
-              <span className="dash-hero-kpi__label" style={{ fontSize: 13, fontWeight: 600 }}>{link.label}</span>
-              <span className={`dash-hero-kpi__icon dash-hero-kpi__icon--${link.color === BLUE ? 'blue' : link.color === GREEN ? 'green' : link.color === RED ? 'red' : link.color === AMBER ? 'amber' : 'blue'}`}><link.icon size={16} /></span>
-            </div>
-            <span className="dash-hero-kpi__trend" style={{ color: 'var(--blue-600)', fontSize: 12, marginTop: 4 }}>
-              Open <ArrowRight size={12} />
-            </span>
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-
-
-/* Role-specific My Work KPIs */
 interface RoleKpiConfig {
   roles: string[];
   title: string;
@@ -367,8 +225,12 @@ const EMPTY_CHARTS: ChartData = {
 
 /* ── Page ── */
 export function DashboardPage() {
-  const { selectedFacilityId, selectedFacilityName, roles } = useTenant();
-  const access = useAccess();
+  return <div className="home-workspace"><WorkspaceWelcome /><DashboardContent /></div>;
+}
+
+function DashboardContent() {
+  const { t } = useI18n();
+  const { selectedFacilityId, roles } = useTenant();
   const fac = selectedFacilityId;
   const isPlatform = !fac; // Show platform overview when no facility is selected
 
@@ -417,64 +279,17 @@ export function DashboardPage() {
 
   /* ── Loading state ── */
   if (loading && !metrics) {
-    return (
-      <div className="dashboard">
-        <div className="dash-pulse dash-animate">
-          <div className="dash-pulse__left">
-            <div className="dash-skeleton" style={{ width: 280, height: 32, borderRadius: 8 }} />
-            <div className="dash-skeleton" style={{ width: 180, height: 16, borderRadius: 6, marginTop: 8 }} />
-          </div>
-        </div>
-        <div className="dash-hero-kpis">
-          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="dash-skeleton dash-skeleton--kpi" />)}
-        </div>
-        <div className="dash-charts">
-          <div className="dash-skeleton dash-skeleton--chart" />
-          <div className="dash-skeleton dash-skeleton--chart" />
-        </div>
-      </div>
-    );
+    return <div className="home-data-state" role="status" aria-label="Loading overview">
+      <div className="dash-hero-kpis">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="dash-skeleton dash-skeleton--kpi" />)}</div>
+    </div>;
   }
 
-  /* ── Error state ── */
-  if (error && !metrics) {
-    return (
-      <div className="dashboard">
-        <div className="dash-pulse dash-animate">
-          <div className="dash-pulse__left">
-            <h1 className="dash-pulse__greeting">{greeting()}, {access.getDisplayName()}</h1>
-            <div className="dash-pulse__meta">
-              <span>{formatDate(new Date())}</span>
-              <span style={{ color: 'var(--red-500)' }}>{error}</span>
-            </div>
-          </div>
-          <div className="dash-pulse__actions">
-            <button className="btn btn--secondary btn--sm" onClick={fetchData}>Retry</button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  /* ── No data state ── */
   if (!metrics) {
-    return (
-      <div className="dashboard">
-        <div className="dash-pulse dash-animate">
-          <div className="dash-pulse__left">
-            <h1 className="dash-pulse__greeting">{greeting()}, {access.getDisplayName()}</h1>
-            <div className="dash-pulse__meta">
-              <span>{formatDate(new Date())}</span>
-              <span style={{ color: 'var(--text-tertiary)' }}>No data available — select a facility</span>
-            </div>
-          </div>
-          <div className="dash-pulse__actions">
-            <Link to="/patients/new" className="btn btn--primary btn--sm"><Users size={14} /> New Patient</Link>
-            <Link to="/appointments" className="btn btn--secondary btn--sm"><Calendar size={14} /> Appointments</Link>
-          </div>
-        </div>
-      </div>
-    );
+    return <div className="home-data-state" role="status">
+        <strong>{t('workspace.overviewUnavailable')}</strong>
+        <p>{error ? t('workspace.retryDescription') : t('workspace.facilityDescription')}</p>
+        {error && <button className="btn btn--secondary btn--sm" onClick={fetchData}>{t('workspace.retry')}</button>}
+    </div>;
   }
 
   const m = metrics;
@@ -492,26 +307,11 @@ export function DashboardPage() {
     organizations: m.organizations ?? [],
   } : null;
 
-  const userName = access.getDisplayName();
-
   return (
     <div className="dashboard">
-      {/* ═══ PULSE HEADER ═══ */}
-      <div className="dash-pulse dash-animate">
-        <div className="dash-pulse__left">
-          <h1 className="dash-pulse__greeting">{greeting()}, {userName}</h1>
-          <div className="dash-pulse__meta">
-            <span>{isPlatform ? 'Hospital overview' : selectedFacilityName || formatDate(new Date())}</span>
-            <span className="dash-pulse__live">
-              <span className="dash-pulse__dot" />
-              {clock}
-            </span>
-          </div>
-        </div>
-        <div className="dash-pulse__actions">
-          <Link to="/patients/new" className="btn btn--primary btn--sm"><Users size={14} /> New Patient</Link>
-          <Link to="/appointments" className="btn btn--secondary btn--sm"><Calendar size={14} /> Appointments</Link>
-        </div>
+      <div className="home-section-heading">
+          <div><span>{t('workspace.insights')}</span><h2>{t('workspace.activity')}</h2></div>
+        <span className="home-section-heading__time">{clock}</span>
       </div>
 
       {/* ═══ ALERTS ═══ */}
@@ -669,11 +469,6 @@ export function DashboardPage() {
             <QueueStat label="In consultation" value={m.inConsultation} sub="with provider" color="blue" />
           </div>
         </div>
-      )}
-
-      {/* ═══ MY WORKSPACE ═══ */}
-      {!isPlatform && (
-        <WorkspaceQuickActions roles={roles} />
       )}
 
       {/* ═══ CLINICAL COMMAND SURFACE ═══ */}
