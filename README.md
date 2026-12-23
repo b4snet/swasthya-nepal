@@ -30,4 +30,4 @@ Run `npm test` and `npm run build` in `frontend/`. Copy `backend/.env.testing.ex
 
 ## Documentation
 
-Architecture, security and clinical governance records remain in the repository. Start with [architecture](ARCHITECTURE.md), [security](SECURITY.md), [tenancy](TENANCY.md) and [clinical safety](CLINICAL_SAFETY.md). Historical reports may describe earlier project states.
+See the [deployment guide](docs/vercel-deployment.md) for database roles, API configuration and verification. Additional project materials are in [docs](docs/).

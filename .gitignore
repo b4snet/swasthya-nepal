@@ -19,6 +19,14 @@
 !.env.staging.example
 !.env.testing.example
 
+# Build caches & dependencies
+node_modules/
+.vite/
+dist/
+
+# Test database dumps
+backups/*.dump
+
 # Editor / OS noise
 .DS_Store
 Thumbs.db
