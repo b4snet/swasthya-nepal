@@ -1,6 +1,11 @@
 <?php
 
-namespace AppModels;
+namespace App\Models;
+
+use App\Models\Concerns\HasUuid;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
 
 /**
  * Versioned care plan shared across specialties. Each plan belongs to a
@@ -9,7 +14,7 @@ namespace AppModels;
  */
 class CarePlan extends Model
 {
-    use HasUuids;
+    use HasUuid;
 
     protected $guarded = ['id'];
 
