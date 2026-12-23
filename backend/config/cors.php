@@ -31,6 +31,8 @@ return [
         'X-Correlation-Id',
         'X-Requested-With',
         'X-Swasthya-Facility',
+        'X-Swasthya-Branch',
+        'X-Swasthya-Tenant',
     ],
 
     'exposed_headers' => [

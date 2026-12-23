@@ -249,7 +249,7 @@ function createClient(baseUrl: string): ApiClient {
     const maxRetries = options.retries ?? 0;
     const method = options.method ?? 'GET';
     const retryable = (code: ApiErrorCode) => code === 'NETWORK' || code === 'TIMEOUT';
-    const idempotent = method === 'GET' || method === 'PATCH';
+    const idempotent = method === 'GET';
 
     let lastError: unknown = null;
     for (let attemptNo = 0; attemptNo <= maxRetries; attemptNo++) {

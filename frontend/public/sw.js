@@ -7,7 +7,7 @@
  * API calls are always fresh; the SW only caches the app shell.
  */
 
-const CACHE_NAME = 'swasthya-shell-v2';
+const CACHE_NAME = 'swasthya-shell-v3';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -26,35 +26,35 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('swasthya-shell-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
 
 /* ── Fetch: network-first for API, cache-first for static assets ── */
+/* Cache public shell assets only. */
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
-
-  // Never cache API or auth requests — always go to network
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) {
-    event.respondWith(fetch(request));
+  if (request.method !== 'GET' || url.origin !== self.location.origin ||
+      url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return;
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).catch(async () =>
+      (await caches.match('/index.html')) ?? Response.error(),
+    ));
     return;
   }
-
-  // For navigation and static assets: try network, fall back to cache
-  event.respondWith(
-    fetch(request)
-      .then((response) => {
-        // Only cache successful same-origin responses
-        if (response.ok && response.type === 'basic') {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-        }
-        return response;
-      })
-      .catch(() => caches.match(request)),
-  );
+  const isAsset = url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') ||
+    url.pathname === '/manifest.json';
+  if (!isAsset || url.search) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    const response = await fetch(request);
+    if (response.ok && response.type === 'basic') await cache.put(request, response.clone());
+    return response;
+  })());
 });
 
 /* ── Background Sync: replay offline actions when connectivity returns ── */
