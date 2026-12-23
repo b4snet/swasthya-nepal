@@ -20,6 +20,6 @@ RUN sed -ri 's!DocumentRoot /var/www/html!DocumentRoot /var/www/html/public!g' /
     && chown -R www-data:www-data storage bootstrap/cache \
     && install -m 755 docker/entrypoint.sh /usr/local/bin/docker-entrypoint
 
-ENV PORT=8080
+ENV PORT=8080 LOG_CHANNEL=stderr
 EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint"]

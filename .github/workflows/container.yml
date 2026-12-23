@@ -18,7 +18,8 @@ jobs:
         run: docker build -t swasthya-api .
       - name: Check HTTP liveness
         run: |
-          docker run -d --name swasthya-api -e APP_ENV=production -e APP_DEBUG=false -p 8080:8080 swasthya-api
+          docker run -d --name swasthya-api -e APP_ENV=production -e APP_DEBUG=false \
+            -e APP_KEY="base64:$(openssl rand -base64 32)" -p 8080:8080 swasthya-api
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://localhost:8080/api/v1/health/live; then
               exit 0
